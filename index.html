@@ -107,7 +107,7 @@
     to { transform: translateX(calc(100vw + 380px)); }
   }
 
-  /* 下部のポップな装飾ライン（本家風） */
+  /* 下部のポップな装飾ライン */
   .bottom-decor {
     position: absolute;
     bottom: 0;
@@ -246,7 +246,7 @@
     min-height: 0;
   }
 
-  /* 本家風の巨大な立体丸ボタン */
+  /* 巨大な立体丸ボタン */
   .draw-btn-wrap {
     position: relative;
     display: flex;
@@ -460,53 +460,6 @@
     font-size: clamp(13px, 2vw, 17px);
     font-weight: 700;
     color: #666;
-  }
-
-  /* サーマルプリンター風 整理券レシート演出 */
-  .receipt-slot {
-    position: fixed;
-    bottom: 24px;
-    right: clamp(12px, 4vw, 40px);
-    z-index: 22;
-    pointer-events: none;
-    perspective: 600px;
-  }
-  .receipt-paper {
-    width: clamp(170px, 28vw, 220px);
-    background: #ffffff;
-    color: #222;
-    padding: 14px 14px 18px;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-    border-top: 4px solid #333;
-    font-family: "Courier New", monospace, sans-serif;
-    text-align: center;
-    transform: translateY(130%);
-    opacity: 0;
-    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s;
-    position: relative;
-  }
-  .receipt-paper::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -8px;
-    height: 8px;
-    background: linear-gradient(135deg, #ffffff 33.33%, transparent 33.33%) 0 0 / 12px 12px repeat-x,
-                linear-gradient(225deg, #ffffff 33.33%, transparent 33.33%) 0 0 / 12px 12px repeat-x;
-  }
-  .receipt-paper.printed {
-    transform: translateY(0);
-    opacity: 1;
-  }
-  .receipt-store { font-size: 11px; font-weight: 700; border-bottom: 1px dashed #666; padding-bottom: 4px; margin-bottom: 6px; }
-  .receipt-title { font-size: 12px; font-weight: 800; }
-  .receipt-num { font-size: 36px; font-weight: 900; margin: 4px 0; letter-spacing: 0.04em; }
-  .receipt-meta { font-size: 10px; color: #555; margin-bottom: 6px; }
-  .receipt-barcode {
-    height: 22px;
-    background: repeating-linear-gradient(90deg, #111 0 2px, #fff 2px 4px, #111 4px 7px, #fff 7px 9px, #111 9px 10px, #fff 10px 13px);
-    margin: 6px 8px 0;
   }
 
   /* フッター情報バー */
@@ -844,18 +797,6 @@
       <span class="status-label">人</span>
     </div>
   </footer>
-
-  <!-- レシート演出 -->
-  <div class="receipt-slot">
-    <div class="receipt-paper" id="receiptPaper">
-      <div class="receipt-store" id="rcStore">スーパーパチンコ 〇〇店</div>
-      <div class="receipt-title">★ 入場順番整理券 ★</div>
-      <div class="receipt-num" id="rcNum">No.1</div>
-      <div class="receipt-meta" id="rcDate">2026/01/01 09:30:00</div>
-      <div style="font-size:9px;color:#666;">再整列時間までに係員の指示に<br>従ってお並びください</div>
-      <div class="receipt-barcode"></div>
-    </div>
-  </div>
 </div>
 
 <!-- 設定モーダル -->
@@ -941,10 +882,6 @@
             <input type="checkbox" id="cfgBadSound">
           </div>
           <div class="toggle-row">
-            <span>整理券レシート印字アニメーション＆印字音</span>
-            <input type="checkbox" id="cfgReceipt">
-          </div>
-          <div class="toggle-row">
             <span>画面下部に発券数・残り人数を表示</span>
             <input type="checkbox" id="cfgShowStatus">
           </div>
@@ -1005,7 +942,6 @@
     godFirst: true,
     zorome: true,
     badSound: true,
-    receipt: true,
     showStatus: true,
     soundOn: true,
     volume: 80
@@ -1020,7 +956,6 @@
   let showingResult = false;
   let spinTimer = null;
   let autoResetTimer = null;
-  let receiptTimer = null;
   let forcedNextNumber = null;
 
   // ===== DOM参照 =====
@@ -1041,10 +976,6 @@
     issuedCount: document.getElementById("issuedCount"),
     remainingCount: document.getElementById("remainingCount"),
     remainingPill: document.getElementById("remainingPill"),
-    receiptPaper: document.getElementById("receiptPaper"),
-    rcStore: document.getElementById("rcStore"),
-    rcNum: document.getElementById("rcNum"),
-    rcDate: document.getElementById("rcDate"),
     fullscreenBtn: document.getElementById("fullscreenBtn"),
     quickMuteBtn: document.getElementById("quickMuteBtn"),
     openSettingsBtn: document.getElementById("openSettingsBtn"),
@@ -1071,7 +1002,6 @@
     cfgGodFirst: document.getElementById("cfgGodFirst"),
     cfgZorome: document.getElementById("cfgZorome"),
     cfgBadSound: document.getElementById("cfgBadSound"),
-    cfgReceipt: document.getElementById("cfgReceipt"),
     cfgShowStatus: document.getElementById("cfgShowStatus"),
     cfgSoundOn: document.getElementById("cfgSoundOn"),
     cfgVolume: document.getElementById("cfgVolume"),
@@ -1154,20 +1084,17 @@
       playTone({ freq: n.f, type: "sawtooth", start: n.s, duration: n.d, vol: 0.45 });
       playTone({ freq: n.f * 2, type: "triangle", start: n.s, duration: n.d, vol: 0.4 });
     });
-    // キラキラ和音
     playTone({ freq: 1318.5, type: "sine", start: 0.36, duration: 0.5, vol: 0.4 });
     playTone({ freq: 1567.9, type: "sine", start: 0.38, duration: 0.55, vol: 0.4 });
   }
 
   // 神番（1番・ゾロ目）キュイン！キュイン！＋大当たりファンファーレ
   function playGodWin() {
-    // パチンコ風「キュイン！キュイン！キュイーン！」
     [0, 0.22, 0.44].forEach((offset, idx) => {
       const dur = idx === 2 ? 0.36 : 0.18;
       playTone({ freq: 1100, endFreq: 3600, type: "sine", start: offset, duration: dur, vol: 0.95 });
       playTone({ freq: 1650, endFreq: 5200, type: "triangle", start: offset + 0.02, duration: dur, vol: 0.55 });
     });
-    // 祝福ファンファーレ
     const fanfare = [
       { f: 523.25, s: 0.82, d: 0.12 },
       { f: 523.25, s: 0.95, d: 0.12 },
@@ -1188,34 +1115,6 @@
     playTone({ freq: 369.99, type: "triangle", start: 0.22, duration: 0.22, vol: 0.75 });
     playTone({ freq: 349.23, type: "triangle", start: 0.44, duration: 0.22, vol: 0.75 });
     playTone({ freq: 329.63, endFreq: 277.18, type: "sawtooth", start: 0.66, duration: 0.55, vol: 0.45 });
-  }
-
-  // サーマルプリンター印字音（ジジジジ…）
-  function playPrintSound() {
-    const ctx = ensureAudio();
-    if (!ctx || !config.soundOn) return;
-    const duration = 0.42;
-    const bufferSize = Math.floor(ctx.sampleRate * duration);
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      const pulse = Math.sin(i * 0.08) > 0 ? 1 : 0.2;
-      data[i] = (Math.random() * 2 - 1) * pulse;
-    }
-    const noise = ctx.createBufferSource();
-    noise.buffer = buffer;
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.frequency.value = 1800;
-
-    const gain = ctx.createGain();
-    gain.gain.value = getGainValue(0.32);
-
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-    noise.start();
   }
 
   // ===== 紙吹雪エフェクト =====
@@ -1303,7 +1202,7 @@
 
   function isZorome(num) {
     const s = String(num);
-    if (s.length < 2) return num === 7; // 7番も特別扱い
+    if (s.length < 2) return num === 7;
     return /^(\d)\1+$/.test(s);
   }
 
@@ -1324,9 +1223,7 @@
   function pickNextNumber() {
     const start = Number(config.startNum);
     const total = Number(config.totalCount);
-    const end = start + total - 1;
 
-    // 予約番号がある場合
     if (forcedNextNumber !== null) {
       const target = forcedNextNumber;
       forcedNextNumber = null;
@@ -1365,7 +1262,6 @@
 
     isDrawing = true;
     clearTimers();
-    el.receiptPaper.classList.remove("printed");
     el.drawBtnWrap.style.display = "none";
     el.soldoutBox.classList.remove("show");
     el.resultPanel.className = "result-panel show";
@@ -1377,7 +1273,6 @@
     const total = Number(config.totalCount);
     const padLen = String(start + total - 1).length;
 
-    // 高速ルーレット回転
     spinTimer = setInterval(() => {
       const fake = start + Math.floor(Math.random() * total);
       el.resultNumber.textContent = String(fake).padStart(padLen, "0");
@@ -1399,14 +1294,12 @@
     const rank = evaluateRank(num);
     history.unshift({ num, rank, time: formatTime(new Date()) });
 
-    // フラッシュ
     if (rank === "god" || rank === "good") {
       el.flashOverlay.classList.remove("active");
       void el.flashOverlay.offsetWidth;
       el.flashOverlay.classList.add("active");
     }
 
-    // 画面テーマ・テキスト反映
     el.screen.classList.remove("mode-god", "mode-good", "mode-bad");
     el.resultPanel.className = "result-panel show";
     el.resultNumber.textContent = String(num);
@@ -1439,21 +1332,8 @@
       playNormalWin();
     }
 
-    // レシート演出
-    if (config.receipt) {
-      const nowStr = formatDateTime(new Date());
-      el.rcStore.textContent = config.storeName;
-      el.rcNum.textContent = `No.${num}`;
-      el.rcDate.textContent = nowStr;
-      receiptTimer = setTimeout(() => {
-        el.receiptPaper.classList.add("printed");
-        playPrintSound();
-      }, 220);
-    }
-
     updateStatusUI();
 
-    // 自動リセット設定
     const autoSec = Number(config.autoResetSec);
     if (autoSec > 0) {
       el.resultHint.textContent = `${autoSec}秒後に自動で戻ります（画面タッチですぐ次へ）`;
@@ -1472,7 +1352,6 @@
     clearConfetti();
     el.screen.classList.remove("mode-god", "mode-good", "mode-bad");
     el.resultPanel.classList.remove("show");
-    el.receiptPaper.classList.remove("printed");
 
     if (config.mode === "no-dup" && pool.length === 0) {
       showSoldout();
@@ -1493,7 +1372,6 @@
   function clearTimers() {
     if (spinTimer) { clearInterval(spinTimer); spinTimer = null; }
     if (autoResetTimer) { clearTimeout(autoResetTimer); autoResetTimer = null; }
-    if (receiptTimer) { clearTimeout(receiptTimer); receiptTimer = null; }
   }
 
   // ===== UI反映 =====
@@ -1542,7 +1420,6 @@
     el.cfgGodFirst.checked = config.godFirst;
     el.cfgZorome.checked = config.zorome;
     el.cfgBadSound.checked = config.badSound;
-    el.cfgReceipt.checked = config.receipt;
     el.cfgShowStatus.checked = config.showStatus;
     el.cfgSoundOn.checked = config.soundOn;
     el.cfgVolume.value = config.volume;
@@ -1576,7 +1453,6 @@
       godFirst: el.cfgGodFirst.checked,
       zorome: el.cfgZorome.checked,
       badSound: el.cfgBadSound.checked,
-      receipt: el.cfgReceipt.checked,
       showStatus: el.cfgShowStatus.checked,
       soundOn: el.cfgSoundOn.checked,
       volume: parseInt(el.cfgVolume.value, 10) || 0
@@ -1649,13 +1525,6 @@
 
   function formatTime(d) {
     return d.toTimeString().slice(0, 8);
-  }
-
-  function formatDateTime(d) {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}/${m}/${day} ${formatTime(d)}`;
   }
 
   let toastTimer = null;
