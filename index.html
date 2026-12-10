@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>入場順番抽選システム | FORTUNE 7</title>
+<title>入場順番抽選システム | LOTTERY UNIT</title>
 <style>
   :root {
     --bezel-dark: #11141a;
@@ -210,7 +210,7 @@
     background-size: 220px 220px;
   }
 
-  /* 当選時の重厚な背景演出（レインボー廃止・純金＆深紅ゴールド） */
+  /* 当選時の重厚な背景演出 */
   .lane.win-good {
     background: radial-gradient(circle at 50% 42%, #e8a727 0%, #b86c09 62%, #663500 100%) !important;
   }
@@ -400,7 +400,6 @@
     white-space: nowrap;
   }
 
-  /* 良番・特別番号時も文言フォーマットを保ったままプレートの質感で格上げ */
   .lane.win-good .lane-status-banner {
     background: linear-gradient(180deg, #5c2800 0%, #361500 100%);
     border: 1.5px solid #ffd54f;
@@ -539,7 +538,7 @@
 
   .brand-tag {
     font-family: "Arial Black", Impact, sans-serif;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
     font-size: clamp(11px, 1.6vw, 14px);
     color: #cfd7e3;
     background: linear-gradient(180deg, #2d3442, #191d26);
@@ -950,7 +949,7 @@
 
     <!-- 下部ハードウェア銘板バー -->
     <footer class="bottom-plate">
-      <div class="brand-tag">FORTUNE 7 TERMINAL</div>
+      <div class="brand-tag">LOTTERY UNIT</div>
       <div class="counter-group" id="footerStatus">
         <span>発券済:<span class="counter-val" id="issuedCount">0</span>名</span>
         <span id="remainingWrap">残数:<span class="counter-val" id="remainingCount">100</span>名</span>
@@ -1109,7 +1108,7 @@
     volume: 85
   };
 
-  const STORAGE_KEY = "fortune7_terminal_config_v3";
+  const STORAGE_KEY = "lottery_unit_config_v1";
   let config = loadConfig();
   let pool = [];
   let history = [];
@@ -1575,7 +1574,7 @@
   }
 
   // =========================================================================
-  // 金属箔紙吹雪エフェクト（ゴールド・プラチナ・深紅）
+  // 金属箔紙吹雪エフェクト
   // =========================================================================
   const canvas = document.getElementById("confettiCanvas");
   const ctx2d = canvas.getContext("2d");
@@ -1810,7 +1809,6 @@
 
     const originX = config.laneMode === "dual" ? (laneKey === "left" ? 0.25 : 0.75) : 0.5;
 
-    // 統一フォーマットの確定メッセージ（絵文字・感嘆符なし）
     if (rank === "special") {
       lane.elLane.classList.add("win-special");
       lane.elStatus.textContent = `入場番号 ${num}番 おめでとうございます`;
@@ -2007,7 +2005,7 @@
 
   function loadConfig() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("fortune7_terminal_config_v3");
       if (raw) return { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
     } catch (_) {}
     return { ...DEFAULT_CONFIG };
