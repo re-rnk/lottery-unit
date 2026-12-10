@@ -3,20 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>入場順番抽選システム | FORTUNE TERMINAL</title>
+<title>入場順番抽選システム | FORTUNE 7</title>
 <style>
   :root {
-    --bezel-dark: #14171d;
-    --bezel-mid: #232833;
-    --bezel-border: #3a4152;
-    --gold-1: #fff3b0;
-    --gold-2: #f5c242;
-    --gold-3: #b88214;
-    --gold-4: #6e4704;
-    --red-bg-1: #d91c24;
-    --red-bg-2: #8a080e;
-    --blue-bg-1: #1e3fd6;
-    --blue-bg-2: #0b196e;
+    --bezel-dark: #11141a;
+    --bezel-mid: #1d222c;
+    --bezel-border: #363e4f;
+    --gold-1: #fff6c2;
+    --gold-2: #e6b43c;
+    --gold-3: #a67212;
+    --gold-4: #5c3b04;
+    --red-bg-1: #cf1920;
+    --red-bg-2: #7d060b;
+    --blue-bg-1: #1a38c4;
+    --blue-bg-2: #081359;
   }
 
   * {
@@ -31,18 +31,17 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: #0b0d11;
-    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Meiryo", sans-serif;
+    background: #090b0f;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
     color: #ffffff;
   }
 
-  /* 外装ハードウェアベゼル */
+  /* ハードウェア外装ベゼル */
   .cabinet {
     width: 100%;
     height: 100%;
-    padding: clamp(6px, 1.2vmin, 14px);
-    background:
-      linear-gradient(145deg, #2a303d 0%, #14171f 45%, #0d1016 100%);
+    padding: clamp(6px, 1.1vmin, 12px);
+    background: linear-gradient(155deg, #252b36 0%, #12151c 50%, #0b0d12 100%);
     display: flex;
     flex-direction: column;
   }
@@ -51,24 +50,24 @@
     position: relative;
     flex: 1;
     min-height: 0;
-    border-radius: 14px;
-    border: 3px solid #485166;
+    border-radius: 12px;
+    border: 2px solid #444d61;
     box-shadow:
-      inset 0 0 0 2px #090b0f,
-      0 12px 35px rgba(0, 0, 0, 0.85);
+      inset 0 0 0 2px #080a0e,
+      0 12px 32px rgba(0, 0, 0, 0.85);
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: #111;
+    background: #0f1218;
   }
 
-  /* 業務端末トップバー */
+  /* システムヘッダーバー */
   .system-bar {
     position: relative;
     z-index: 30;
-    height: clamp(42px, 6vh, 54px);
-    background: linear-gradient(180deg, #262c38 0%, #151922 100%);
-    border-bottom: 2px solid #3c4457;
+    height: clamp(42px, 5.8vh, 52px);
+    background: linear-gradient(180deg, #222733 0%, #131720 100%);
+    border-bottom: 1px solid #353d4f;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -82,47 +81,57 @@
     gap: 8px;
   }
 
-  .status-led {
-    width: 9px;
-    height: 9px;
+  .status-indicator {
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    background: #00e676;
-    box-shadow: 0 0 8px #00e676;
+    background: #10b981;
+    box-shadow: 0 0 6px rgba(16, 185, 129, 0.8);
     flex-shrink: 0;
   }
 
   .store-plate {
-    font-size: clamp(13px, 1.9vw, 17px);
-    font-weight: 800;
+    font-size: clamp(13px, 1.8vw, 16px);
+    font-weight: 700;
     letter-spacing: 0.06em;
-    color: #f0f4ff;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    color: #eef2f9;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 42vw;
+    max-width: 44vw;
   }
 
   .sys-btn {
-    background: linear-gradient(180deg, #384152 0%, #222834 100%);
-    color: #e6ecf8;
-    border: 1px solid #556078;
-    border-radius: 6px;
+    background: linear-gradient(180deg, #323949 0%, #1e232e 100%);
+    color: #e2e8f4;
+    border: 1px solid #4b556b;
+    border-radius: 5px;
     padding: 6px 11px;
     font-size: 12px;
     font-weight: 700;
+    letter-spacing: 0.03em;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.15);
-    transition: transform 0.08s, filter 0.15s;
+    gap: 6px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12);
+    transition: filter 0.12s, transform 0.06s;
     white-space: nowrap;
   }
-  .sys-btn:hover { filter: brightness(1.15); }
+  .sys-btn:hover { filter: brightness(1.14); }
   .sys-btn:active { transform: translateY(1px); }
+  .sys-btn svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
 
-  /* メイン抽選ステージ（左右分割 or 1レーン） */
+  /* メイン抽選ステージ */
   .stage-wrap {
     position: relative;
     flex: 1;
@@ -131,42 +140,36 @@
     width: 100%;
   }
 
-  /* 中央上部のゴールド・エンブレム */
+  /* 中央上部エンブレム */
   .center-emblem {
     position: absolute;
-    top: clamp(6px, 1.5vh, 14px);
+    top: clamp(8px, 1.6vh, 16px);
     left: 50%;
     transform: translateX(-50%);
     z-index: 20;
     pointer-events: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
   }
 
   .emblem-badge {
-    background: linear-gradient(180deg, #fff59d 0%, #fbc02d 45%, #e65100 100%);
-    border: 3px solid #ffffff;
-    border-radius: 12px;
-    padding: 4px 20px;
+    background: linear-gradient(180deg, #fff4b8 0%, #e8b338 50%, #b57810 100%);
+    border: 2px solid #ffffff;
+    border-radius: 8px;
+    padding: 4px 22px;
     box-shadow:
-      0 0 0 2px #7a4900,
-      0 6px 18px rgba(0, 0, 0, 0.65);
-    transform: perspective(300px) rotateX(6deg);
+      0 0 0 2px #5e3b00,
+      0 6px 16px rgba(0, 0, 0, 0.65);
   }
 
   .emblem-title {
-    font-size: clamp(15px, 2.5vw, 24px);
+    font-size: clamp(15px, 2.4vw, 23px);
     font-weight: 900;
-    letter-spacing: 0.1em;
-    color: #8e0000;
-    text-shadow:
-      0 1px 0 #fff9c4,
-      0 2px 4px rgba(0,0,0,0.25);
+    letter-spacing: 0.12em;
+    color: #6b0808;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
     white-space: nowrap;
   }
 
-  /* レーン共通（左・右） */
+  /* レーン共通 */
   .lane {
     position: relative;
     flex: 1;
@@ -175,68 +178,68 @@
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: clamp(44px, 7vh, 66px) clamp(10px, 2.2vw, 28px) clamp(14px, 2.6vh, 28px);
+    padding: clamp(46px, 7.2vh, 68px) clamp(10px, 2.2vw, 28px) clamp(14px, 2.6vh, 28px);
     overflow: hidden;
-    transition: filter 0.3s;
+    transition: background 0.35s ease, filter 0.3s ease;
   }
 
-  /* 左側（赤） */
   .lane-left {
-    background:
-      radial-gradient(circle at 50% 42%, var(--red-bg-1) 0%, #b51017 58%, var(--red-bg-2) 100%);
-    border-right: 2px solid rgba(255, 255, 255, 0.25);
+    background: radial-gradient(circle at 50% 42%, var(--red-bg-1) 0%, #ab0f16 58%, var(--red-bg-2) 100%);
+    border-right: 1px solid rgba(255, 255, 255, 0.22);
   }
 
-  /* 右側（青） */
   .lane-right {
-    background:
-      radial-gradient(circle at 50% 42%, var(--blue-bg-1) 0%, #13299c 58%, var(--blue-bg-2) 100%);
-    border-left: 2px solid rgba(0, 0, 0, 0.45);
+    background: radial-gradient(circle at 50% 42%, var(--blue-bg-1) 0%, #10248a 58%, var(--blue-bg-2) 100%);
+    border-left: 1px solid rgba(0, 0, 0, 0.55);
   }
 
-  /* 1レーンモード時の調整 */
-  .stage-wrap.single-mode .lane-right {
-    display: none;
-  }
+  /* 1レーンモード */
+  .stage-wrap.single-mode .lane-right { display: none; }
   .stage-wrap.single-mode .lane-left {
     border-right: none;
-    background:
-      radial-gradient(circle at 50% 42%, #1b4bc4 0%, #0e2578 60%, #071242 100%);
-  }
-  .stage-wrap.single-mode .lane-header {
-    opacity: 0.92;
+    background: radial-gradient(circle at 50% 42%, #1943b3 0%, #0d226e 60%, #06103b 100%);
   }
 
-  /* 背景のビンゴ球透かし模様（実機再現） */
+  /* 背景の抽選球透かしパターン */
   .ball-pattern {
     position: absolute;
     inset: 0;
-    opacity: 0.14;
+    opacity: 0.12;
     pointer-events: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='4'%3E%3Ccircle cx='48' cy='48' r='34'/%3E%3Ccircle cx='48' cy='48' r='25' stroke-width='2'/%3E%3Ccircle cx='164' cy='62' r='38'/%3E%3Ccircle cx='164' cy='62' r='28' stroke-width='2'/%3E%3Ccircle cx='96' cy='156' r='36'/%3E%3Ccircle cx='96' cy='156' r='26' stroke-width='2'/%3E%3Ccircle cx='195' cy='180' r='28'/%3E%3C/g%3E%3Cg fill='%23ffffff' font-family='Arial,sans-serif' font-weight='900' font-size='22' text-anchor='middle'%3E%3Ctext x='48' y='56'%3E44%3C/text%3E%3Ctext x='164' y='70'%3E77%3C/text%3E%3Ctext x='96' y='164'%3E16%3C/text%3E%3Ctext x='195' y='188'%3E7%3C/text%3E%3C/g%3E%3C/svg%3E");
     background-size: 220px 220px;
   }
 
-  /* レーン当選時の演出オーバーレイ */
+  /* 当選時の重厚な背景演出（レインボー廃止・純金＆深紅ゴールド） */
   .lane.win-good {
-    background: radial-gradient(circle at 50% 42%, #ffca28 0%, #ef6c00 65%, #8d3200 100%) !important;
+    background: radial-gradient(circle at 50% 42%, #e8a727 0%, #b86c09 62%, #663500 100%) !important;
   }
-  .lane.win-god {
-    background: linear-gradient(135deg, #ff1744, #ff9100, #ffd600, #00e676, #00b0ff, #d500f9, #ff1744) !important;
-    background-size: 350% 350% !important;
-    animation: rainbowBg 1.8s linear infinite;
+  .lane.win-special {
+    background: radial-gradient(circle at 50% 38%, #fff1a8 0%, #e09f24 38%, #9e1b1b 82%, #4f0808 100%) !important;
   }
-  .lane.win-bad {
-    filter: saturate(0.45) brightness(0.82);
+  .lane.win-special::after {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    background: linear-gradient(
+      115deg,
+      transparent 35%,
+      rgba(255, 255, 255, 0.26) 50%,
+      transparent 65%
+    );
+    animation: goldSweep 2.4s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes goldSweep {
+    0% { transform: translateX(-45%); }
+    100% { transform: translateX(45%); }
   }
 
-  @keyframes rainbowBg {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
+  .lane.win-low {
+    filter: saturate(0.55) brightness(0.86);
   }
 
-  /* ◀ 左側 LEFT / 右側 RIGHT ▶ ヘッダー */
+  /* レーンヘッダー */
   .lane-header {
     position: relative;
     z-index: 5;
@@ -249,42 +252,42 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    font-size: clamp(22px, 3.8vw, 42px);
+    font-size: clamp(22px, 3.6vw, 40px);
     font-weight: 900;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     color: #ffffff;
-    -webkit-text-stroke: 2px #1a0b00;
+    -webkit-text-stroke: 2px #140900;
     paint-order: stroke fill;
     text-shadow: 0 3px 0 rgba(0, 0, 0, 0.65), 0 6px 14px rgba(0, 0, 0, 0.5);
   }
 
   .lane-arrow {
     color: #ffd54f;
-    font-size: 0.85em;
+    font-size: 0.82em;
     filter: drop-shadow(0 2px 3px rgba(0,0,0,0.8));
   }
 
   .lane-en {
-    font-size: clamp(12px, 1.7vw, 18px);
-    font-weight: 900;
-    letter-spacing: 0.22em;
+    font-size: clamp(11px, 1.6vw, 16px);
+    font-weight: 800;
+    letter-spacing: 0.24em;
     color: #ffe082;
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
     margin-top: 2px;
   }
 
-  /* 3D 4桁ドラムリール筐体（実機の中核パーツ） */
+  /* 4桁ドラムリール筐体 */
   .reel-housing {
     position: relative;
     z-index: 6;
     width: min(94%, 440px);
     padding: clamp(7px, 1.2vmin, 12px);
-    border-radius: 18px;
-    background: linear-gradient(180deg, var(--gold-1) 0%, var(--gold-2) 30%, var(--gold-3) 75%, var(--gold-4) 100%);
+    border-radius: 16px;
+    background: linear-gradient(180deg, var(--gold-1) 0%, var(--gold-2) 32%, var(--gold-3) 76%, var(--gold-4) 100%);
     box-shadow:
       0 10px 24px rgba(0, 0, 0, 0.65),
       inset 0 2px 3px rgba(255, 255, 255, 0.9),
-      inset 0 -3px 5px rgba(60, 30, 0, 0.8);
+      inset 0 -3px 5px rgba(50, 25, 0, 0.85);
   }
 
   .stage-wrap.single-mode .reel-housing {
@@ -293,11 +296,11 @@
 
   .reel-inner-frame {
     position: relative;
-    background: #14161a;
-    border-radius: 12px;
+    background: #121418;
+    border-radius: 11px;
     padding: 5px;
-    border: 2px solid #3c2903;
-    box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.9);
+    border: 2px solid #382603;
+    box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.92);
   }
 
   .reels-row {
@@ -311,38 +314,36 @@
     height: clamp(110px, 25vh, 200px);
   }
 
-  /* 個別のドラムリール */
   .drum {
     position: relative;
-    border-radius: 8px;
+    border-radius: 7px;
     overflow: hidden;
     background: linear-gradient(
       180deg,
-      #7c828d 0%,
-      #cfd4dc 14%,
+      #787e8a 0%,
+      #ccd1da 14%,
       #ffffff 36%,
-      #f7f8fa 54%,
-      #c5cbd4 84%,
-      #686e78 100%
+      #f5f7fa 54%,
+      #c2c8d1 84%,
+      #646a74 100%
     );
     box-shadow:
       inset 0 8px 12px rgba(0, 0, 0, 0.48),
       inset 0 -8px 12px rgba(0, 0, 0, 0.55),
-      0 0 0 1px #222;
+      0 0 0 1px #1e2024;
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
-  /* リール表面の円筒ハイライト＆ガラス反射 */
   .drum::after {
     content: "";
     position: absolute;
     inset: 0;
     background: linear-gradient(
       180deg,
-      rgba(0, 0, 0, 0.35) 0%,
-      rgba(255, 255, 255, 0.28) 28%,
+      rgba(0, 0, 0, 0.36) 0%,
+      rgba(255, 255, 255, 0.26) 28%,
       rgba(255, 255, 255, 0.0) 52%,
       rgba(0, 0, 0, 0.42) 100%
     );
@@ -353,70 +354,68 @@
     font-family: "Times New Roman", "Georgia", "Hiragino Mincho ProN", serif;
     font-size: clamp(54px, min(12vw, 15vh), 124px);
     font-weight: 900;
-    color: #111318;
+    color: #101217;
     line-height: 1;
     transform: scaleY(1.08);
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
-    transition: transform 0.08s cubic-bezier(0.2, 1.5, 0.4, 1);
   }
 
   .stage-wrap.single-mode .drum-digit {
     font-size: clamp(72px, 16vh, 148px);
   }
 
-  /* 回転中の縦ブレ表現 */
   .drum.spinning .drum-digit {
     filter: blur(1.2px);
     transform: scaleY(1.25);
-    color: #222630;
+    color: #20242e;
   }
 
-  /* 停止時のバウンド */
   .drum.locked .drum-digit {
-    animation: reelLockBounce 0.16s ease-out;
+    animation: reelLockBounce 0.15s ease-out;
   }
   @keyframes reelLockBounce {
-    0% { transform: translateY(-10px) scaleY(1.12); }
-    65% { transform: translateY(4px) scaleY(1.04); }
+    0% { transform: translateY(-9px) scaleY(1.12); }
+    65% { transform: translateY(3px) scaleY(1.04); }
     100% { transform: translateY(0) scaleY(1.08); }
   }
 
-  /* ステータス・メッセージ表示帯 */
+  /* 統一デザインの案内・確定メッセージプレート */
   .lane-status-banner {
     position: relative;
     z-index: 6;
-    min-height: clamp(28px, 4.2vh, 38px);
-    padding: 4px 18px;
-    border-radius: 999px;
-    background: rgba(10, 14, 24, 0.68);
-    border: 1.5px solid rgba(255, 255, 255, 0.35);
-    font-size: clamp(13px, 1.9vw, 18px);
+    min-height: clamp(32px, 4.6vh, 42px);
+    padding: 5px 22px;
+    border-radius: 6px;
+    background: rgba(11, 15, 24, 0.82);
+    border: 1.5px solid rgba(255, 255, 255, 0.38);
+    font-size: clamp(13px, 1.85vw, 18px);
     font-weight: 800;
-    letter-spacing: 0.05em;
-    color: #ffffff;
+    letter-spacing: 0.08em;
+    color: #f5f7fc;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-  }
-  .lane.win-good .lane-status-banner {
-    background: #6d1b00;
-    border-color: #ffe082;
-    color: #fff59d;
-  }
-  .lane.win-god .lane-status-banner {
-    background: #b71c1c;
-    border-color: #ffffff;
-    color: #ffffff;
-    animation: pulseBanner 0.5s ease infinite alternate;
-  }
-  @keyframes pulseBanner {
-    from { transform: scale(1); }
-    to { transform: scale(1.06); }
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+    white-space: nowrap;
   }
 
-  /* 実機再現：クロームベゼル付き立体赤いPUSHボタン */
+  /* 良番・特別番号時も文言フォーマットを保ったままプレートの質感で格上げ */
+  .lane.win-good .lane-status-banner {
+    background: linear-gradient(180deg, #5c2800 0%, #361500 100%);
+    border: 1.5px solid #ffd54f;
+    color: #fff3b0;
+    box-shadow: 0 0 16px rgba(255, 213, 79, 0.45), 0 4px 12px rgba(0, 0, 0, 0.5);
+  }
+
+  .lane.win-special .lane-status-banner {
+    background: linear-gradient(180deg, #8c0d0d 0%, #4d0404 100%);
+    border: 2px solid #fff3b0;
+    color: #ffffff;
+    box-shadow: 0 0 22px rgba(255, 243, 176, 0.75), 0 4px 14px rgba(0, 0, 0, 0.6);
+  }
+
+  /* クロームベゼル付き立体PUSHボタン */
   .push-btn-bezel {
     position: relative;
     z-index: 6;
@@ -424,7 +423,7 @@
     height: clamp(118px, min(22vw, 22vh), 178px);
     border-radius: 50%;
     padding: clamp(9px, 1.5vmin, 14px);
-    background: linear-gradient(145deg, #ffffff 0%, #b8c0cc 30%, #5a6270 70%, #e2e7ef 100%);
+    background: linear-gradient(145deg, #ffffff 0%, #b5bdc9 30%, #565e6c 70%, #dfe4ed 100%);
     box-shadow:
       0 10px 22px rgba(0, 0, 0, 0.65),
       inset 0 2px 4px rgba(255, 255, 255, 0.95),
@@ -439,7 +438,7 @@
     height: 100%;
     border-radius: 50%;
     padding: 5px;
-    background: #171a21;
+    background: #15181f;
     box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.9);
     display: flex;
     align-items: center;
@@ -453,9 +452,9 @@
     border-radius: 50%;
     border: none;
     cursor: pointer;
-    background: radial-gradient(circle at 50% 28%, #ff6b6b 0%, #e51c23 48%, #96060b 100%);
+    background: radial-gradient(circle at 50% 28%, #ff6666 0%, #e01920 48%, #91050a 100%);
     box-shadow:
-      0 6px 0 #590205,
+      0 6px 0 #540204,
       0 8px 16px rgba(0, 0, 0, 0.6),
       inset 0 3px 8px rgba(255, 210, 210, 0.65);
     display: flex;
@@ -466,7 +465,6 @@
     transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.15s;
   }
 
-  /* ボタン表面のドーム光沢 */
   .push-btn::before {
     content: "";
     position: absolute;
@@ -475,24 +473,23 @@
     width: 68%;
     height: 34%;
     border-radius: 50%;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.02) 100%);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.02) 100%);
     pointer-events: none;
   }
 
   .push-btn:not(:disabled) {
-    animation: readyGlow 2s ease-in-out infinite;
+    animation: readyGlow 2.2s ease-in-out infinite;
   }
   @keyframes readyGlow {
     0%, 100% { filter: brightness(1); }
-    50% { filter: brightness(1.13); }
+    50% { filter: brightness(1.12); }
   }
 
-  .push-btn:active:not(:disabled),
-  .push-btn.pressed {
+  .push-btn:active:not(:disabled) {
     animation: none;
     transform: translateY(5px) scale(0.97);
     box-shadow:
-      0 1px 0 #590205,
+      0 1px 0 #540204,
       0 3px 6px rgba(0, 0, 0, 0.6),
       inset 0 3px 8px rgba(0, 0, 0, 0.35);
   }
@@ -508,7 +505,7 @@
     z-index: 2;
     font-size: clamp(10px, 1.4vw, 13px);
     font-weight: 800;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     color: #ffebee;
     text-shadow: 0 1px 2px rgba(80, 0, 0, 0.9);
   }
@@ -521,18 +518,18 @@
     letter-spacing: 0.06em;
     color: #ffffff;
     text-shadow:
-      0 2px 0 #6e0000,
+      0 2px 0 #660000,
       0 4px 8px rgba(0, 0, 0, 0.6);
     line-height: 1.05;
   }
 
-  /* 下部ハードウェア銘板＆発券カウンター */
+  /* 下部ハードウェア銘板バー */
   .bottom-plate {
     position: relative;
     z-index: 30;
-    height: clamp(38px, 5.2vh, 48px);
-    background: linear-gradient(180deg, #1a1f29 0%, #0e1117 100%);
-    border-top: 2px solid #3a4254;
+    height: clamp(38px, 5vh, 46px);
+    background: linear-gradient(180deg, #181d26 0%, #0d1016 100%);
+    border-top: 1px solid #353d4f;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -543,13 +540,13 @@
   .brand-tag {
     font-family: "Arial Black", Impact, sans-serif;
     letter-spacing: 0.14em;
-    font-size: clamp(12px, 1.7vw, 15px);
-    color: #d6dde8;
-    background: linear-gradient(180deg, #323947, #1c2029);
-    border: 1px solid #596378;
+    font-size: clamp(11px, 1.6vw, 14px);
+    color: #cfd7e3;
+    background: linear-gradient(180deg, #2d3442, #191d26);
+    border: 1px solid #505a6e;
     padding: 2px 12px;
     border-radius: 4px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.16);
   }
 
   .counter-group {
@@ -557,20 +554,20 @@
     align-items: center;
     gap: 14px;
     font-weight: 700;
-    color: #cfd8e8;
+    color: #c5cfdf;
   }
   .counter-group.hidden {
     visibility: hidden;
   }
   .counter-val {
     font-family: "Courier New", monospace;
-    font-size: clamp(15px, 2.2vw, 19px);
+    font-size: clamp(15px, 2.1vw, 18px);
     font-weight: 900;
-    color: #ffd54f;
+    color: #f5c84c;
     margin: 0 3px;
   }
 
-  /* フラッシュ＆紙吹雪 */
+  /* フラッシュ＆箔紙吹雪 */
   #confettiCanvas {
     position: absolute;
     inset: 0;
@@ -582,53 +579,53 @@
   .flash-overlay {
     position: absolute;
     inset: 0;
-    background: #ffffff;
+    background: #fff9db;
     opacity: 0;
     pointer-events: none;
     z-index: 26;
   }
   .flash-overlay.active {
-    animation: flashAnim 0.45s ease-out;
+    animation: flashAnim 0.42s ease-out;
   }
   @keyframes flashAnim {
-    0% { opacity: 0.85; }
+    0% { opacity: 0.72; }
     100% { opacity: 0; }
   }
 
-  /* 上限到達オーバーレイ */
+  /* 発券終了オーバーレイ */
   .soldout-overlay {
     position: absolute;
     inset: 0;
     z-index: 28;
-    background: rgba(10, 14, 22, 0.84);
+    background: rgba(9, 12, 18, 0.86);
     backdrop-filter: blur(4px);
     display: none;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 16px;
-    text-align: center;
     padding: 20px;
   }
   .soldout-overlay.show { display: flex; }
   .soldout-card {
-    background: linear-gradient(180deg, #252b38, #161a22);
-    border: 2px solid #ef5350;
-    border-radius: 14px;
+    background: linear-gradient(180deg, #212733, #141820);
+    border: 1.5px solid #b83232;
+    border-radius: 10px;
     padding: 28px 36px;
-    box-shadow: 0 16px 40px rgba(0,0,0,0.7);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.75);
+    text-align: center;
   }
   .soldout-card h2 {
-    margin: 0 0 8px 0;
-    color: #ff5252;
-    font-size: clamp(22px, 3.5vw, 32px);
+    margin: 0 0 10px 0;
+    color: #f26d6d;
+    font-size: clamp(20px, 3.2vw, 28px);
+    letter-spacing: 0.05em;
   }
 
-  /* 設定モーダル */
+  /* 管理設定モーダル */
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(5, 8, 15, 0.78);
+    background: rgba(5, 8, 14, 0.8);
     backdrop-filter: blur(5px);
     z-index: 100;
     display: none;
@@ -641,19 +638,19 @@
   .modal {
     width: min(760px, 100%);
     max-height: 90vh;
-    background: #1b202b;
-    border: 1px solid #3f485c;
-    border-radius: 14px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    background: #181d27;
+    border: 1px solid #394254;
+    border-radius: 10px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    color: #eef2fa;
+    color: #e8edf7;
   }
 
   .modal-header {
-    background: linear-gradient(90deg, #11151d, #222938);
-    border-bottom: 1px solid #394254;
+    background: linear-gradient(90deg, #10141c, #1f2533);
+    border-bottom: 1px solid #343c4d;
     padding: 14px 20px;
     display: flex;
     justify-content: space-between;
@@ -661,40 +658,43 @@
   }
   .modal-header h2 {
     margin: 0;
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 800;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
   }
   .close-btn {
-    background: #2e3646;
-    border: 1px solid #4d576e;
-    color: #fff;
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
-    font-size: 18px;
+    background: #29303f;
+    border: 1px solid #454f63;
+    color: #e8edf7;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
     cursor: pointer;
   }
 
   .modal-body {
-    padding: 18px 20px;
+    padding: 16px 20px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
   }
 
   .setting-section {
-    background: #232936;
-    border: 1px solid #363f52;
-    border-radius: 10px;
+    background: #202633;
+    border: 1px solid #323b4d;
+    border-radius: 8px;
     padding: 14px 16px;
   }
   .setting-section h3 {
     margin: 0 0 12px 0;
-    font-size: 14px;
-    color: #ffd54f;
-    border-left: 3px solid #fbc02d;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: #f0c24b;
+    border-left: 3px solid #e0a82e;
     padding-left: 9px;
   }
 
@@ -712,22 +712,22 @@
   .field label {
     font-size: 12px;
     font-weight: 700;
-    color: #b8c2d6;
+    color: #aeb8cc;
   }
   .field input[type="text"],
   .field input[type="number"],
   .field select {
     padding: 8px 10px;
-    border: 1px solid #475269;
-    border-radius: 6px;
-    font-size: 14px;
+    border: 1px solid #424c61;
+    border-radius: 5px;
+    font-size: 13px;
     font-family: inherit;
-    background: #141821;
+    background: #12161f;
     color: #ffffff;
   }
   .field input:focus, .field select:focus {
     outline: none;
-    border-color: #fbc02d;
+    border-color: #e0a82e;
   }
 
   .toggle-row {
@@ -738,12 +738,12 @@
     gap: 10px;
     font-size: 13px;
     font-weight: 600;
-    color: #e2e8f5;
+    color: #dce3f2;
   }
   .toggle-row input[type="checkbox"] {
-    width: 19px;
-    height: 19px;
-    accent-color: #fbc02d;
+    width: 18px;
+    height: 18px;
+    accent-color: #e0a82e;
     cursor: pointer;
   }
 
@@ -754,40 +754,40 @@
     margin-top: 10px;
   }
   .mini-btn {
-    background: #2d3546;
-    color: #eef2fa;
-    border: 1px solid #4d5870;
-    border-radius: 6px;
+    background: #2a3242;
+    color: #e8edf7;
+    border: 1px solid #465166;
+    border-radius: 5px;
     padding: 7px 12px;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
   }
-  .mini-btn:hover { background: #3a4459; }
+  .mini-btn:hover { background: #353f52; }
   .mini-btn.danger {
-    background: #421c21;
-    color: #ff8a80;
-    border-color: #8c323b;
+    background: #3d191e;
+    color: #f58989;
+    border-color: #7a2c34;
   }
 
   .primary-action-btn {
-    background: linear-gradient(180deg, #fbc02d, #f57f17);
-    color: #1a1000;
+    background: linear-gradient(180deg, #f2be38, #d98214);
+    color: #140c00;
     border: none;
-    border-radius: 8px;
-    padding: 10px 22px;
-    font-size: 14px;
+    border-radius: 6px;
+    padding: 9px 20px;
+    font-size: 13px;
     font-weight: 900;
+    letter-spacing: 0.04em;
     cursor: pointer;
-    box-shadow: 0 3px 10px rgba(245, 127, 23, 0.35);
   }
 
   .history-box {
     max-height: 120px;
     overflow-y: auto;
-    background: #141821;
-    border: 1px solid #353e52;
-    border-radius: 6px;
+    background: #12161f;
+    border: 1px solid #30394a;
+    border-radius: 5px;
     padding: 8px;
     display: flex;
     flex-wrap: wrap;
@@ -795,20 +795,20 @@
     font-size: 12px;
   }
   .hist-chip {
-    background: #262d3d;
-    border: 1px solid #455069;
+    background: #232a38;
+    border: 1px solid #3f4a5e;
     border-radius: 4px;
     padding: 3px 8px;
     font-weight: 700;
-    color: #e6ecf8;
+    color: #dfe6f5;
   }
-  .hist-chip.god { background: #591620; border-color: #ff5252; color: #ffcdd2; }
-  .hist-chip.good { background: #4d3808; border-color: #fbc02d; color: #fff59d; }
+  .hist-chip.special { background: #52141c; border-color: #d94848; color: #ffd6d6; }
+  .hist-chip.good { background: #473408; border-color: #e0a82e; color: #fff2bd; }
 
   .modal-footer {
     padding: 12px 20px;
-    background: #141821;
-    border-top: 1px solid #363f52;
+    background: #12161f;
+    border-top: 1px solid #323b4d;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -821,11 +821,11 @@
     top: 58px;
     left: 50%;
     transform: translateX(-50%) translateY(-10px);
-    background: rgba(15, 20, 30, 0.95);
-    border: 1px solid #fbc02d;
-    color: #fff;
+    background: rgba(14, 18, 28, 0.96);
+    border: 1px solid #e0a82e;
+    color: #f5f7fc;
     padding: 8px 18px;
-    border-radius: 6px;
+    border-radius: 5px;
     font-size: 13px;
     font-weight: 700;
     opacity: 0;
@@ -843,16 +843,25 @@
 
 <div class="cabinet">
   <div class="cabinet-inner">
-    <!-- 上部システムバー -->
+    <!-- システムバー -->
     <header class="system-bar">
       <div class="sys-left">
-        <span class="status-led"></span>
+        <span class="status-indicator"></span>
         <span class="store-plate" id="storeNameDisplay">スーパーパチンコ 〇〇店</span>
       </div>
       <div class="sys-right">
-        <button class="sys-btn" id="quickMuteBtn" title="音声切替">🔊 音声ON</button>
-        <button class="sys-btn" id="openSettingsBtn" title="管理設定">⚙ 管理設定</button>
-        <button class="sys-btn" id="fullscreenBtn" title="全画面表示">⛶ 全画面</button>
+        <button class="sys-btn" id="quickMuteBtn" title="音声切替">
+          <svg id="muteIcon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+          <span id="muteLabel">音声ON</span>
+        </button>
+        <button class="sys-btn" id="openSettingsBtn" title="端末設定">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          <span>端末設定</span>
+        </button>
+        <button class="sys-btn" id="fullscreenBtn" title="全画面表示">
+          <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+          <span id="fsLabel">全画面</span>
+        </button>
       </div>
     </header>
 
@@ -861,7 +870,6 @@
       <canvas id="confettiCanvas"></canvas>
       <div class="flash-overlay" id="flashOverlay"></div>
 
-      <!-- 中央上部エンブレム -->
       <div class="center-emblem">
         <div class="emblem-badge">
           <div class="emblem-title" id="emblemTitle">入場順番抽選</div>
@@ -934,8 +942,8 @@
       <div class="soldout-overlay" id="soldoutOverlay">
         <div class="soldout-card">
           <h2>本日の入場抽選は終了しました</h2>
-          <p style="color:#cfd8e8;margin:0 0 18px 0;">設定された発券上限人数に達しました。</p>
-          <button class="primary-action-btn" id="resetFromSoldoutBtn">抽選データをリセットして再開</button>
+          <p style="color:#b8c3d9;margin:0 0 18px 0;font-size:14px;">設定された発券上限人数に達しました。</p>
+          <button class="primary-action-btn" id="resetFromSoldoutBtn">抽選データを初期化して再開</button>
         </div>
       </div>
     </main>
@@ -951,38 +959,38 @@
   </div>
 </div>
 
-<!-- 管理設定モーダル -->
+<!-- 端末管理設定モーダル -->
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal">
     <div class="modal-header">
-      <h2>⚙ 抽選端末 管理設定</h2>
-      <button class="close-btn" id="closeSettingsBtn">✕</button>
+      <h2>システム管理設定</h2>
+      <button class="close-btn" id="closeSettingsBtn">閉じる</button>
     </div>
 
     <div class="modal-body">
       <div class="setting-section">
-        <h3>筐体・抽選ルール設定</h3>
+        <h3>基本運用設定</h3>
         <div class="setting-grid">
           <div class="field">
-            <label for="cfgStoreName">ホール名・イベント名</label>
+            <label for="cfgStoreName">店舗・会場名</label>
             <input type="text" id="cfgStoreName" maxlength="30">
           </div>
           <div class="field">
-            <label for="cfgEmblemTitle">中央エンブレム文字</label>
+            <label for="cfgEmblemTitle">上部プレート表示名</label>
             <input type="text" id="cfgEmblemTitle" maxlength="14">
           </div>
           <div class="field">
-            <label for="cfgLaneMode">筐体レイアウト</label>
+            <label for="cfgLaneMode">画面レイアウト</label>
             <select id="cfgLaneMode">
-              <option value="dual">2レーン（左側 / 右側・実機再現）</option>
+              <option value="dual">2レーン（左側 / 右側）</option>
               <option value="single">1レーン（中央大型リール）</option>
             </select>
           </div>
           <div class="field">
             <label for="cfgDrawMode">抽選方式</label>
             <select id="cfgDrawMode">
-              <option value="no-dup">重複なし（本家シャッフル方式）</option>
-              <option value="allow-dup">重複あり（毎回ランダム・無限）</option>
+              <option value="no-dup">重複なし（シャッフル発券）</option>
+              <option value="allow-dup">重複あり（毎回ランダム発券）</option>
             </select>
           </div>
           <div class="field">
@@ -990,22 +998,22 @@
             <input type="number" id="cfgStartNum" min="1" max="9999">
           </div>
           <div class="field">
-            <label for="cfgTotalCount">発券人数（上限）</label>
+            <label for="cfgTotalCount">発券上限人数</label>
             <input type="number" id="cfgTotalCount" min="1" max="9999">
           </div>
           <div class="field">
-            <label for="cfgAutoReset">確定後の待機自動復帰</label>
+            <label for="cfgAutoReset">確定後の待機復帰時間</label>
             <select id="cfgAutoReset">
-              <option value="4">4秒後に「0000」へ戻る</option>
-              <option value="6">6秒後に「0000」へ戻る</option>
-              <option value="0">戻さない（次の人が押すまで保持）</option>
+              <option value="4">4秒後に待機表示へ復帰</option>
+              <option value="6">6秒後に待機表示へ復帰</option>
+              <option value="0">復帰しない（次操作まで保持）</option>
             </select>
           </div>
           <div class="field">
             <label for="cfgSpinMs">リール回転時間</label>
             <select id="cfgSpinMs">
-              <option value="700">高速（0.7秒）</option>
-              <option value="1200">標準（1.2秒）</option>
+              <option value="700">標準（0.7秒）</option>
+              <option value="1200">通常（1.2秒）</option>
               <option value="2000">ロング（2.0秒）</option>
             </select>
           </div>
@@ -1013,28 +1021,28 @@
       </div>
 
       <div class="setting-section">
-        <h3>良番・特別演出設定</h3>
+        <h3>演出・順位判定設定</h3>
         <div class="setting-grid">
           <div class="field">
-            <label for="cfgGoodLimit">良番ライン（〜番以内）</label>
+            <label for="cfgGoodLimit">良番判定範囲（開始番号から〜番以内）</label>
             <input type="number" id="cfgGoodLimit" min="1" max="9999">
           </div>
           <div class="field">
-            <label for="cfgNextForce">【テスト・イベント用】次に出す番号を予約</label>
-            <input type="number" id="cfgNextForce" placeholder="空欄で完全ランダム" min="1" max="9999">
+            <label for="cfgNextForce">次発券番号の指定（空欄時はランダム）</label>
+            <input type="number" id="cfgNextForce" placeholder="未指定" min="1" max="9999">
           </div>
         </div>
         <div style="margin-top:8px;">
           <div class="toggle-row">
-            <span>1番（神番）でキュイン音＆レインボー演出</span>
+            <span>第1番当選時の特別演出（告知音・金箔演出）</span>
             <input type="checkbox" id="cfgGodFirst">
           </div>
           <div class="toggle-row">
-            <span>ゾロ目（7, 77, 111, 777など）でも特別演出</span>
+            <span>ゾロ目番号当選時の特別演出（7, 77, 111など）</span>
             <input type="checkbox" id="cfgZorome">
           </div>
           <div class="toggle-row">
-            <span>ケツ番（最後尾付近・上位90%以降）で残念音</span>
+            <span>下位番号帯（上位90%以降）の専用効果音</span>
             <input type="checkbox" id="cfgBadSound">
           </div>
           <div class="toggle-row">
@@ -1045,36 +1053,36 @@
       </div>
 
       <div class="setting-section">
-        <h3>業務用サウンドシステム設定</h3>
+        <h3>音声・出力テスト</h3>
         <div class="toggle-row">
-          <span>効果音・ファンファーレを有効にする</span>
+          <span>システム効果音を有効にする</span>
           <input type="checkbox" id="cfgSoundOn">
         </div>
         <div class="field" style="margin-top:6px;">
-          <label for="cfgVolume">マスター音量：<span id="volLabel">85</span>%</label>
+          <label for="cfgVolume">出力音量：<span id="volLabel">85</span>%</label>
           <input type="range" id="cfgVolume" min="0" max="100" value="85">
         </div>
         <div class="sound-test-bar">
-          <button type="button" class="mini-btn" id="testNormalBtn">▶ 通常確定音</button>
-          <button type="button" class="mini-btn" id="testGoodBtn">▶ 良番ファンファーレ</button>
-          <button type="button" class="mini-btn" id="testGodBtn">▶ 神番キュイン＆大当たり</button>
-          <button type="button" class="mini-btn" id="testBadBtn">▶ 残念音</button>
+          <button type="button" class="mini-btn" id="testNormalBtn">再生：通常確定音</button>
+          <button type="button" class="mini-btn" id="testGoodBtn">再生：良番ファンファーレ</button>
+          <button type="button" class="mini-btn" id="testGodBtn">再生：特別当選音</button>
+          <button type="button" class="mini-btn" id="testBadBtn">再生：下位番号音</button>
         </div>
       </div>
 
       <div class="setting-section">
         <h3>発券履歴（直近順 / 計 <span id="histCount">0</span> 件）</h3>
-        <div class="history-box" id="historyBox">まだ発券されていません</div>
+        <div class="history-box" id="historyBox">発券履歴はありません</div>
         <div class="sound-test-bar">
-          <button type="button" class="mini-btn" id="copyHistoryBtn">📋 履歴をコピー</button>
-          <button type="button" class="mini-btn danger" id="resetPoolBtn">🔄 抽選をリセット（最初から）</button>
+          <button type="button" class="mini-btn" id="copyHistoryBtn">履歴をクリップボードにコピー</button>
+          <button type="button" class="mini-btn danger" id="resetPoolBtn">抽選データを初期化</button>
         </div>
       </div>
     </div>
 
     <div class="modal-footer">
-      <button type="button" class="mini-btn" id="restoreDefaultBtn">初期設定に戻す</button>
-      <button type="button" class="primary-action-btn" id="saveSettingsBtn">設定を保存して閉じる</button>
+      <button type="button" class="mini-btn" id="restoreDefaultBtn">初期設定へ戻す</button>
+      <button type="button" class="primary-action-btn" id="saveSettingsBtn">設定を保存して適用</button>
     </div>
   </div>
 </div>
@@ -1086,8 +1094,8 @@
   const DEFAULT_CONFIG = {
     storeName: "スーパーパチンコ 〇〇店",
     emblemTitle: "入場順番抽選",
-    laneMode: "dual",      // 'dual' | 'single'
-    drawMode: "no-dup",    // 'no-dup' | 'allow-dup'
+    laneMode: "dual",
+    drawMode: "no-dup",
     startNum: 1,
     totalCount: 100,
     autoResetSec: 4,
@@ -1101,13 +1109,12 @@
     volume: 85
   };
 
-  const STORAGE_KEY = "fortune7_lottery_config_v2";
+  const STORAGE_KEY = "fortune7_terminal_config_v3";
   let config = loadConfig();
   let pool = [];
   let history = [];
   let forcedNextNumber = null;
 
-  // 各レーン状態
   const lanes = {
     left: {
       busy: false,
@@ -1144,8 +1151,11 @@
     soldoutOverlay: document.getElementById("soldoutOverlay"),
     flashOverlay: document.getElementById("flashOverlay"),
     quickMuteBtn: document.getElementById("quickMuteBtn"),
+    muteLabel: document.getElementById("muteLabel"),
+    muteIcon: document.getElementById("muteIcon"),
     openSettingsBtn: document.getElementById("openSettingsBtn"),
     fullscreenBtn: document.getElementById("fullscreenBtn"),
+    fsLabel: document.getElementById("fsLabel"),
     settingsModal: document.getElementById("settingsModal"),
     closeSettingsBtn: document.getElementById("closeSettingsBtn"),
     saveSettingsBtn: document.getElementById("saveSettingsBtn"),
@@ -1156,7 +1166,7 @@
     historyBox: document.getElementById("historyBox"),
     histCount: document.getElementById("histCount"),
     toast: document.getElementById("toast"),
-    // 設定入力
+    // 設定フォーム
     cfgStoreName: document.getElementById("cfgStoreName"),
     cfgEmblemTitle: document.getElementById("cfgEmblemTitle"),
     cfgLaneMode: document.getElementById("cfgLaneMode"),
@@ -1182,7 +1192,7 @@
   };
 
   // =========================================================================
-  // 高品位 Web Audio API サウンドエンジン（リバーブ・コンプレッサー・FM・ブラス合成）
+  // Web Audio API サウンドエンジン
   // =========================================================================
   let audioCtx = null;
   let masterGain = null;
@@ -1195,7 +1205,6 @@
       if (!AC) return null;
       audioCtx = new AC();
 
-      // マスターコンプレッサー（音の粒を揃え、業務用スピーカーらしい迫力を出す）
       const comp = audioCtx.createDynamicsCompressor();
       comp.threshold.value = -14;
       comp.knee.value = 18;
@@ -1206,7 +1215,6 @@
       masterGain = audioCtx.createGain();
       masterGain.gain.value = config.soundOn ? (config.volume / 100) : 0;
 
-      // ステレオ・ホールリバーブ生成
       const convolver = audioCtx.createConvolver();
       convolver.buffer = createHallImpulse(audioCtx, 1.35, 2.8);
 
@@ -1258,13 +1266,11 @@
     }
   }
 
-  // 1. 業務用PUSHボタン押下音（物理マイクロスイッチ＋重低音アタック）
   function playArcadePushSound() {
     const ctx = ensureAudio();
     if (!ctx || !config.soundOn) return;
     const now = ctx.currentTime;
 
-    // クリックトランジェント（ノイズバースト）
     const clickLen = Math.floor(ctx.sampleRate * 0.025);
     const clickBuf = ctx.createBuffer(1, clickLen, ctx.sampleRate);
     const ch = clickBuf.getChannelData(0);
@@ -1284,7 +1290,6 @@
     routeVoice(nGain, 0.15);
     noise.start(now);
 
-    // ボディの低い打撃音
     const sub = ctx.createOscillator();
     const sGain = ctx.createGain();
     sub.type = "sine";
@@ -1298,7 +1303,6 @@
     sub.stop(now + 0.11);
   }
 
-  // 2. リール回転中の軽快なメカニカルクリック音
   function playReelTick() {
     const ctx = ensureAudio();
     if (!ctx || !config.soundOn) return;
@@ -1324,13 +1328,11 @@
     osc.stop(now + 0.03);
   }
 
-  // 3. ドラムリール停止音（「ガコン！」というソレノイドロック音）
   function playReelStopSound(reelIndex) {
     const ctx = ensureAudio();
     if (!ctx || !config.soundOn) return;
     const now = ctx.currentTime;
 
-    // 機械ラッチの金属音
     const len = Math.floor(ctx.sampleRate * 0.045);
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const data = buf.getChannelData(0);
@@ -1352,7 +1354,6 @@
     routeVoice(nGain, 0.2);
     noise.start(now);
 
-    // ドラムの重み（低音ドン）
     const thud = ctx.createOscillator();
     const tGain = ctx.createGain();
     thud.type = "sine";
@@ -1366,7 +1367,6 @@
     thud.stop(now + 0.1);
   }
 
-  // FMベル・エレピ音源ボイス（透き通る業務用チャイム用）
   function triggerFMChime(freq, startOffset, duration, volume = 0.28) {
     const ctx = ensureAudio();
     if (!ctx || !config.soundOn) return;
@@ -1381,7 +1381,7 @@
     carrier.frequency.setValueAtTime(freq, t);
 
     mod.type = "sine";
-    mod.frequency.setValueAtTime(freq * 2.0, t); // 2倍音FMでビブラフォン風の輝き
+    mod.frequency.setValueAtTime(freq * 2.0, t);
 
     modGain.gain.setValueAtTime(freq * 1.4, t);
     modGain.gain.exponentialRampToValueAtTime(1.0, t + duration * 0.45);
@@ -1401,7 +1401,6 @@
     mod.stop(t + duration + 0.03);
   }
 
-  // ブラス（金管アンサンブル）ボイス（デチューン＋ローパスフィルター開演）
   function triggerBrassVoice(freq, startOffset, duration, volume = 0.22) {
     const ctx = ensureAudio();
     if (!ctx || !config.soundOn) return;
@@ -1420,7 +1419,6 @@
     env.gain.setValueAtTime(volume * 0.88, t + duration * 0.72);
     env.gain.exponentialRampToValueAtTime(0.0001, t + duration);
 
-    // 3本デチューンで厚みのあるトランペット/ホーン群を作る
     [-7, 0, 7].forEach(cents => {
       const osc = ctx.createOscillator();
       osc.type = "sawtooth";
@@ -1435,10 +1433,8 @@
     routeVoice(env, 0.42);
   }
 
-  // 4. 通常番号確定音（洗練された業務用メジャー9thチャイム）
   function playNormalWin() {
     ensureAudio();
-    // C5 -> E5 -> G5 -> B5 -> D6 の澄んだベルアルペジオ
     const notes = [
       { f: 523.25, s: 0.00, d: 0.45, v: 0.24 },
       { f: 659.25, s: 0.07, d: 0.48, v: 0.24 },
@@ -1449,38 +1445,30 @@
     notes.forEach(n => triggerFMChime(n.f, n.s, n.d, n.v));
   }
 
-  // 5. 良番ファンファーレ（本格ブラスセクション＋シマーベル）
   function playGoodWin() {
     ensureAudio();
-    // ファンファーレフレーズ: ド・ミ・ソ・ドーー！
-    triggerBrassVoice(261.63, 0.00, 0.14, 0.18); // C4
-    triggerBrassVoice(523.25, 0.00, 0.14, 0.20); // C5
+    triggerBrassVoice(261.63, 0.00, 0.14, 0.18);
+    triggerBrassVoice(523.25, 0.00, 0.14, 0.20);
+    triggerBrassVoice(329.63, 0.12, 0.14, 0.18);
+    triggerBrassVoice(659.25, 0.12, 0.14, 0.20);
+    triggerBrassVoice(392.00, 0.24, 0.14, 0.18);
+    triggerBrassVoice(783.99, 0.24, 0.14, 0.20);
 
-    triggerBrassVoice(329.63, 0.12, 0.14, 0.18); // E4
-    triggerBrassVoice(659.25, 0.12, 0.14, 0.20); // E5
-
-    triggerBrassVoice(392.00, 0.24, 0.14, 0.18); // G4
-    triggerBrassVoice(783.99, 0.24, 0.14, 0.20); // G5
-
-    // 締めの和音（Cメジャーコード）
     triggerBrassVoice(261.63, 0.37, 0.78, 0.18);
     triggerBrassVoice(523.25, 0.37, 0.78, 0.20);
     triggerBrassVoice(659.25, 0.37, 0.78, 0.18);
     triggerBrassVoice(783.99, 0.37, 0.78, 0.18);
     triggerBrassVoice(1046.50, 0.37, 0.82, 0.22);
 
-    // 上空のキラキラベル装飾
     triggerFMChime(1318.51, 0.40, 0.75, 0.20);
     triggerFMChime(1567.98, 0.46, 0.80, 0.22);
     triggerFMChime(2093.00, 0.52, 0.95, 0.24);
   }
 
-  // 6. 神番（1番・ゾロ目）本格キュイン音＋大当たりジャックポットファンファーレ
-  function playGodWin() {
+  function playSpecialWin() {
     const ctx = ensureAudio();
     if (!ctx || !config.soundOn) return;
 
-    // ステレオピンポン風のエコー付き「キュイン！キュイン！キュイーン！」
     const delay = ctx.createDelay();
     delay.delayTime.value = 0.14;
     const fb = ctx.createGain();
@@ -1521,7 +1509,6 @@
       osc2.stop(t + dur + 0.02);
     });
 
-    // 0.85秒後から重厚な大当たりファンファーレ
     const start = 0.85;
     const seq = [
       { f: 523.25, s: 0.00, d: 0.12 },
@@ -1537,7 +1524,6 @@
       triggerBrassVoice(n.f * 0.5, start + n.s, n.d, 0.16);
     });
 
-    // フィナーレ大合唱コード
     const endT = start + 1.18;
     [261.63, 392.00, 523.25, 659.25, 783.99, 1046.50].forEach(f => {
       triggerBrassVoice(f, endT, 1.05, 0.18);
@@ -1547,16 +1533,15 @@
     });
   }
 
-  // 7. 残念音（ケツ番：ミュートトロンボーン風の滑らかな下降音）
-  function playBadNumber() {
+  function playLowNumber() {
     const ctx = ensureAudio();
     if (!ctx || !config.soundOn) return;
 
     const notes = [
-      { f: 311.13, s: 0.00, d: 0.24 }, // Eb4
-      { f: 293.66, s: 0.24, d: 0.24 }, // D4
-      { f: 277.18, s: 0.48, d: 0.24 }, // Db4
-      { f: 261.63, s: 0.72, d: 0.65, slide: 215 } // C4 -> slide down
+      { f: 311.13, s: 0.00, d: 0.24 },
+      { f: 293.66, s: 0.24, d: 0.24 },
+      { f: 277.18, s: 0.48, d: 0.24 },
+      { f: 261.63, s: 0.72, d: 0.65, slide: 215 }
     ];
 
     notes.forEach(n => {
@@ -1590,7 +1575,7 @@
   }
 
   // =========================================================================
-  // 紙吹雪エフェクト
+  // 金属箔紙吹雪エフェクト（ゴールド・プラチナ・深紅）
   // =========================================================================
   const canvas = document.getElementById("confettiCanvas");
   const ctx2d = canvas.getContext("2d");
@@ -1605,24 +1590,24 @@
   resizeCanvas();
 
   function launchConfetti(type, originXRatio = 0.5) {
-    const count = type === "god" ? 130 : 65;
-    const palette = type === "god"
-      ? ["#ff1744", "#ffea00", "#00e676", "#00b0ff", "#d500f9", "#ffffff"]
-      : ["#ffd54f", "#ffb300", "#fff59d", "#ff8f00", "#ffffff"];
+    const count = type === "special" ? 110 : 55;
+    const palette = type === "special"
+      ? ["#ffe680", "#e6b43c", "#ffffff", "#d93838", "#f5d77f"]
+      : ["#ffe680", "#e6b43c", "#fff6cc", "#d49b24"];
 
     const centerX = canvas.width * originXRatio;
-    const spread = config.laneMode === "dual" ? canvas.width * 0.45 : canvas.width * 0.9;
+    const spread = config.laneMode === "dual" ? canvas.width * 0.44 : canvas.width * 0.88;
 
     for (let i = 0; i < count; i++) {
       particles.push({
         x: centerX + (Math.random() - 0.5) * spread,
         y: -20 - Math.random() * canvas.height * 0.3,
-        w: 8 + Math.random() * 7,
-        h: 5 + Math.random() * 5,
-        vx: (Math.random() - 0.5) * 3.5,
-        vy: 3.2 + Math.random() * 4.5,
+        w: 7 + Math.random() * 6,
+        h: 4 + Math.random() * 5,
+        vx: (Math.random() - 0.5) * 2.8,
+        vy: 2.8 + Math.random() * 3.8,
         rot: Math.random() * Math.PI * 2,
-        vRot: (Math.random() - 0.5) * 0.22,
+        vRot: (Math.random() - 0.5) * 0.18,
         color: palette[Math.floor(Math.random() * palette.length)]
       });
     }
@@ -1681,11 +1666,11 @@
     const end = start + total - 1;
     const goodThreshold = start + Number(config.goodLimit) - 1;
 
-    if (config.godFirst && num === start) return "god";
-    if (config.zorome && isZorome(num)) return "god";
+    if (config.godFirst && num === start) return "special";
+    if (config.zorome && isZorome(num)) return "special";
     if (num <= goodThreshold) return "good";
-    if (config.badSound && total >= 10 && num >= start + Math.floor(total * 0.9)) return "bad";
-    if (config.badSound && num === end && total >= 5) return "bad";
+    if (config.badSound && total >= 10 && num >= start + Math.floor(total * 0.9)) return "low";
+    if (config.badSound && num === end && total >= 5) return "low";
     return "normal";
   }
 
@@ -1713,7 +1698,7 @@
   }
 
   // =========================================================================
-  // レーン別ドラムリール抽選アニメーション
+  // レーン別ドラムリール制御
   // =========================================================================
   function setLaneDigits(lane, fourCharStr) {
     const chars = fourCharStr.padStart(4, "0").slice(-4).split("");
@@ -1736,7 +1721,7 @@
   function resetLaneToIdle(lane) {
     clearLaneTimers(lane);
     lane.busy = false;
-    lane.elLane.classList.remove("win-good", "win-god", "win-bad");
+    lane.elLane.classList.remove("win-good", "win-special", "win-low");
     lane.elReels.forEach(d => d.classList.remove("spinning", "locked"));
     setLaneDigits(lane, "0000");
     lane.elStatus.textContent = "ボタンを押してください";
@@ -1764,14 +1749,13 @@
     clearLaneTimers(lane);
     lane.busy = true;
     lane.elBtn.disabled = true;
-    lane.elLane.classList.remove("win-good", "win-god", "win-bad");
+    lane.elLane.classList.remove("win-good", "win-special", "win-low");
     lane.elStatus.textContent = "抽選中...";
 
     updateStatusUI();
 
     const targetDigits = String(chosen).padStart(4, "0").slice(-4).split("");
     const baseSpin = Number(config.spinMs) || 1200;
-    // 左から右へ4桁順番に停止させるタイミング
     const stopOffsets = [
       Math.max(250, baseSpin * 0.45),
       Math.max(420, baseSpin * 0.63),
@@ -1779,7 +1763,6 @@
       Math.max(760, baseSpin * 1.00)
     ];
 
-    // 4リール回転開始
     lane.elReels.forEach((drum, idx) => {
       drum.classList.remove("locked");
       drum.classList.add("spinning");
@@ -1791,7 +1774,6 @@
       }, 48 + idx * 7);
       lane.spinIntervals[idx] = iv;
 
-      // 各リールの停止予約
       const st = setTimeout(() => {
         clearInterval(iv);
         drum.classList.remove("spinning");
@@ -1820,7 +1802,7 @@
     });
     updateStatusUI();
 
-    if (rank === "god" || rank === "good") {
+    if (rank === "special" || rank === "good") {
       el.flashOverlay.classList.remove("active");
       void el.flashOverlay.offsetWidth;
       el.flashOverlay.classList.add("active");
@@ -1828,28 +1810,26 @@
 
     const originX = config.laneMode === "dual" ? (laneKey === "left" ? 0.25 : 0.75) : 0.5;
 
-    if (rank === "god") {
-      lane.elLane.classList.add("win-god");
-      lane.elStatus.textContent = num === Number(config.startNum)
-        ? `🎉 ${num}番 確定!! おめでとうございます!! 🎉`
-        : `✨ ゾロ目 ${num}番 確定!! おめでとうございます!! ✨`;
-      playGodWin();
-      launchConfetti("god", originX);
+    // 統一フォーマットの確定メッセージ（絵文字・感嘆符なし）
+    if (rank === "special") {
+      lane.elLane.classList.add("win-special");
+      lane.elStatus.textContent = `入場番号 ${num}番 おめでとうございます`;
+      playSpecialWin();
+      launchConfetti("special", originX);
     } else if (rank === "good") {
       lane.elLane.classList.add("win-good");
-      lane.elStatus.textContent = `★ 良番 ${num}番 おめでとうございます！ ★`;
+      lane.elStatus.textContent = `入場番号 ${num}番 おめでとうございます`;
       playGoodWin();
       launchConfetti("good", originX);
-    } else if (rank === "bad") {
-      lane.elLane.classList.add("win-bad");
-      lane.elStatus.textContent = `入場番号【 ${num}番 】`;
-      playBadNumber();
+    } else if (rank === "low") {
+      lane.elLane.classList.add("win-low");
+      lane.elStatus.textContent = `入場番号 ${num}番`;
+      playLowNumber();
     } else {
-      lane.elStatus.textContent = `入場番号【 ${num}番 】`;
+      lane.elStatus.textContent = `入場番号 ${num}番`;
       playNormalWin();
     }
 
-    // 次の人向けにボタンを再有効化
     lane.busy = false;
     const isEmpty = config.drawMode === "no-dup" && pool.length === 0;
     lane.elBtn.disabled = isEmpty;
@@ -1874,8 +1854,15 @@
   }
 
   // =========================================================================
-  // UI・設定モーダル制御
+  // UI・管理設定制御
   // =========================================================================
+  function updateMuteVisual() {
+    el.muteLabel.textContent = config.soundOn ? "音声ON" : "消音中";
+    el.muteIcon.innerHTML = config.soundOn
+      ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>'
+      : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
+  }
+
   function applyConfigToUI() {
     el.storeNameDisplay.textContent = config.storeName || "入場順番抽選端末";
     el.emblemTitle.textContent = config.emblemTitle || "入場順番抽選";
@@ -1887,8 +1874,7 @@
 
     el.footerStatus.classList.toggle("hidden", !config.showStatus);
     el.remainingWrap.style.display = config.drawMode === "no-dup" ? "inline" : "none";
-    el.quickMuteBtn.textContent = config.soundOn ? "🔊 音声ON" : "🔇 消音";
-
+    updateMuteVisual();
     updateStatusUI();
   }
 
@@ -1900,14 +1886,14 @@
   function renderHistory() {
     el.histCount.textContent = String(history.length);
     if (history.length === 0) {
-      el.historyBox.textContent = "まだ発券されていません";
+      el.historyBox.textContent = "発券履歴はありません";
       return;
     }
     el.historyBox.innerHTML = "";
     history.forEach(item => {
       const chip = document.createElement("span");
-      chip.className = "hist-chip" + (item.rank === "god" ? " god" : item.rank === "good" ? " good" : "");
-      chip.textContent = `${item.num}番 (${item.side})`;
+      chip.className = "hist-chip" + (item.rank === "special" ? " special" : item.rank === "good" ? " good" : "");
+      chip.textContent = `${item.num}番（${item.side}）`;
       chip.title = item.time;
       el.historyBox.appendChild(chip);
     });
@@ -1973,7 +1959,7 @@
 
     if (rangeChanged) {
       resetAllLottery();
-      showToast("番号範囲を変更したため抽選データをリセットしました");
+      showToast("番号範囲を変更したため抽選データを初期化しました");
     } else {
       applyConfigToUI();
       if (config.drawMode === "allow-dup") {
@@ -1994,7 +1980,6 @@
     applyConfigToUI();
   }
 
-  // 全画面切替
   async function toggleFullscreen() {
     const docEl = document.documentElement;
     const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -2002,7 +1987,7 @@
       if (!isFs) {
         if (docEl.requestFullscreen) await docEl.requestFullscreen();
         else if (docEl.webkitRequestFullscreen) await docEl.webkitRequestFullscreen();
-        else showToast("このブラウザは全画面APIに未対応です");
+        else showToast("このブラウザは全画面表示に未対応です");
       } else {
         if (document.exitFullscreen) await document.exitFullscreen();
         else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
@@ -2014,13 +1999,12 @@
 
   function updateFullscreenLabel() {
     const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-    el.fullscreenBtn.textContent = isFs ? "✕ 全画面解除" : "⛶ 全画面";
+    el.fsLabel.textContent = isFs ? "全画面解除" : "全画面";
   }
 
   document.addEventListener("fullscreenchange", updateFullscreenLabel);
   document.addEventListener("webkitfullscreenchange", updateFullscreenLabel);
 
-  // ユーティリティ
   function loadConfig() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -2041,7 +2025,6 @@
     toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2200);
   }
 
-  // イベント紐付け
   lanes.left.elBtn.addEventListener("click", () => triggerLaneDraw("left"));
   lanes.right.elBtn.addEventListener("click", () => triggerLaneDraw("right"));
 
@@ -2075,8 +2058,8 @@
 
   el.testNormalBtn.addEventListener("click", () => { config.soundOn = true; ensureAudio(); playNormalWin(); });
   el.testGoodBtn.addEventListener("click", () => { config.soundOn = true; ensureAudio(); playGoodWin(); });
-  el.testGodBtn.addEventListener("click", () => { config.soundOn = true; ensureAudio(); playGodWin(); });
-  el.testBadBtn.addEventListener("click", () => { config.soundOn = true; ensureAudio(); playBadNumber(); });
+  el.testGodBtn.addEventListener("click", () => { config.soundOn = true; ensureAudio(); playSpecialWin(); });
+  el.testBadBtn.addEventListener("click", () => { config.soundOn = true; ensureAudio(); playLowNumber(); });
 
   el.resetPoolBtn.addEventListener("click", () => {
     resetAllLottery();
@@ -2086,7 +2069,7 @@
 
   el.resetFromSoldoutBtn.addEventListener("click", () => {
     resetAllLottery();
-    showToast("抽選データをリセットしました");
+    showToast("抽選データを初期化しました");
   });
 
   el.restoreDefaultBtn.addEventListener("click", () => {
@@ -2095,7 +2078,7 @@
     saveConfig(config);
     resetAllLottery();
     openSettings();
-    showToast("初期設定に戻しました");
+    showToast("初期設定へ戻しました");
   });
 
   el.copyHistoryBtn.addEventListener("click", async () => {
@@ -2112,7 +2095,6 @@
     }
   });
 
-  // キーボード操作（PC用: 1/Zで左ボタン、2/Mで右ボタン、Spaceで左/中央、Fで全画面）
   document.addEventListener("keydown", (e) => {
     if (el.settingsModal.classList.contains("open")) {
       if (e.key === "Escape") closeSettings();
@@ -2129,7 +2111,6 @@
     }
   });
 
-  // 初期化
   resetAllLottery();
 })();
 </script>
