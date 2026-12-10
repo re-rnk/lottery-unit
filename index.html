@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>入場順番抽選機</title>
+<style>
+  :root {
+    --sky-top: #1589e6;
+    --sky-mid: #4eb8ff;
+    --sky-bot: #c7ecff;
+    --btn-ring-1: #fff176;
+    --btn-ring-2: #ff9800;
+    --btn-core-1: #ffca28;
+    --btn-core-2: #ff6f00;
+    --btn-core-3: #e65100;
+    --accent-blue: #0055b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", "Yu Gothic", sans-serif;
+    background: #0d47a1;
+  }
+
+  /* メイン筐体画面 */
+  .screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-bot) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(12px, 2.5vh, 28px) clamp(12px, 3vw, 32px);
+    overflow: hidden;
+    transition: background 0.4s ease;
+  }
+
+  /* 激アツ・レインボー背景 */
+  .screen.mode-god {
+    background: linear-gradient(135deg, #ff1744, #ff9100, #ffea00, #00e676, #00b0ff, #d500f9, #ff1744);
+    background-size: 400% 400%;
+    animation: rainbowFlow 2.2s linear infinite;
+  }
+  /* 良番・ゴールド背景 */
+  .screen.mode-good {
+    background: radial-gradient(circle at center, #fff9c4 0%, #ffd54f 45%, #ff8f00 100%);
+  }
+  /* ワースト背景 */
+  .screen.mode-bad {
+    background: linear-gradient(180deg, #37474f 0%, #607d8b 60%, #90a4ae 100%);
+  }
+
+  @keyframes rainbowFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* 流れる雲の演出 */
+  .clouds {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .cloud {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.78);
+    border-radius: 999px;
+    filter: blur(2px);
+    animation: drift linear infinite;
+  }
+  .cloud::before, .cloud::after {
+    content: "";
+    position: absolute;
+    background: inherit;
+    border-radius: 50%;
+  }
+  .cloud.c1 { width: 220px; height: 64px; top: 10%; left: -260px; animation-duration: 38s; }
+  .cloud.c1::before { width: 90px; height: 90px; top: -40px; left: 32px; }
+  .cloud.c1::after { width: 110px; height: 110px; top: -52px; left: 84px; }
+
+  .cloud.c2 { width: 180px; height: 52px; top: 28%; left: -220px; opacity: 0.65; animation-duration: 48s; animation-delay: -18s; }
+  .cloud.c2::before { width: 75px; height: 75px; top: -32px; left: 26px; }
+  .cloud.c2::after { width: 90px; height: 90px; top: -40px; left: 72px; }
+
+  .cloud.c3 { width: 260px; height: 74px; top: 62%; left: -300px; opacity: 0.5; animation-duration: 55s; animation-delay: -32s; }
+  .cloud.c3::before { width: 110px; height: 110px; top: -48px; left: 40px; }
+  .cloud.c3::after { width: 120px; height: 120px; top: -54px; left: 108px; }
+
+  @keyframes drift {
+    from { transform: translateX(0); }
+    to { transform: translateX(calc(100vw + 380px)); }
+  }
+
+  /* 下部のポップな装飾ライン（本家風） */
+  .bottom-decor {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 16px;
+    background: repeating-linear-gradient(
+      90deg,
+      #ff5252 0 40px,
+      #ffca28 40px 80px,
+      #66bb6a 80px 120px,
+      #29b6f6 120px 160px
+    );
+    z-index: 1;
+    opacity: 0.85;
+  }
+
+  /* 紙吹雪Canvas */
+  #confettiCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 25;
+  }
+
+  /* フラッシュ演出 */
+  .flash-overlay {
+    position: absolute;
+    inset: 0;
+    background: #ffffff;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 30;
+  }
+  .flash-overlay.active {
+    animation: flashAnim 0.55s ease-out;
+  }
+  @keyframes flashAnim {
+    0% { opacity: 0.95; }
+    100% { opacity: 0; }
+  }
+
+  /* 右上・左上コントロールボタン */
+  .top-controls {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 40;
+    pointer-events: none;
+  }
+  .ctrl-group {
+    display: flex;
+    gap: 8px;
+    pointer-events: auto;
+  }
+  .ctrl-btn {
+    background: rgba(255, 255, 255, 0.78);
+    color: #0d47a1;
+    border: 2px solid rgba(255, 255, 255, 0.95);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0, 40, 100, 0.22);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .ctrl-btn:hover { background: #ffffff; }
+  .ctrl-btn:active { transform: scale(0.95); }
+
+  /* ヘッダー・タイトル */
+  .header-area {
+    position: relative;
+    z-index: 5;
+    text-align: center;
+    margin-top: clamp(32px, 5vh, 52px);
+    width: 100%;
+  }
+
+  .store-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.9);
+    color: #0d47a1;
+    font-weight: 800;
+    font-size: clamp(13px, 2vw, 18px);
+    padding: 4px 18px;
+    border-radius: 999px;
+    box-shadow: 0 3px 8px rgba(0, 50, 120, 0.2);
+    margin-bottom: 8px;
+    letter-spacing: 0.08em;
+  }
+
+  .main-title {
+    margin: 0;
+    font-size: clamp(34px, 7.5vw, 76px);
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    line-height: 1.15;
+    color: #0054b4;
+    -webkit-text-stroke: clamp(3px, 0.6vw, 6px) #ffffff;
+    paint-order: stroke fill;
+    text-shadow:
+      0 5px 0 rgba(0, 62, 138, 0.35),
+      0 10px 22px rgba(0, 40, 100, 0.28);
+  }
+
+  .sub-guide {
+    margin-top: 10px;
+    font-size: clamp(15px, 2.6vw, 24px);
+    font-weight: 800;
+    color: #ffffff;
+    text-shadow: 0 2px 6px rgba(0, 60, 130, 0.6);
+    min-height: 1.4em;
+  }
+
+  /* 中央ステージ */
+  .center-stage {
+    position: relative;
+    z-index: 10;
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+
+  /* 本家風の巨大な立体丸ボタン */
+  .draw-btn-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .draw-btn {
+    position: relative;
+    width: clamp(220px, min(58vw, 44vh), 380px);
+    height: clamp(220px, min(58vw, 44vh), 380px);
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    background: linear-gradient(180deg, #fff59d 0%, #ffb300 50%, #e65100 100%);
+    box-shadow:
+      0 14px 0 #b84a00,
+      0 22px 35px rgba(0, 45, 110, 0.45),
+      inset 0 4px 10px rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+    animation: gentlePulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes gentlePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+
+  .draw-btn:active:not(:disabled) {
+    animation: none;
+    transform: translateY(10px) scale(0.97);
+    box-shadow:
+      0 4px 0 #b84a00,
+      0 8px 15px rgba(0, 45, 110, 0.35),
+      inset 0 4px 10px rgba(255, 255, 255, 0.6);
+  }
+
+  .draw-btn:disabled {
+    animation: none;
+    cursor: not-allowed;
+    filter: grayscale(0.6);
+  }
+
+  /* 内側の白いリングとオレンジの本体 */
+  .draw-btn-inner {
+    width: 86%;
+    height: 86%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 30%, #ffe066 0%, #ff9100 48%, #f4511e 100%);
+    border: clamp(5px, 1vw, 9px) solid #ffffff;
+    box-shadow: inset 0 -10px 20px rgba(180, 30, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.25);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* 筐体ボタンらしい上部の光沢 */
+  .draw-btn-inner::before {
+    content: "";
+    position: absolute;
+    top: 6%;
+    left: 14%;
+    width: 72%;
+    height: 36%;
+    border-radius: 50%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.05) 100%);
+    pointer-events: none;
+  }
+
+  .draw-btn-text {
+    position: relative;
+    z-index: 2;
+    font-size: clamp(32px, min(9vw, 6.8vh), 64px);
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: 0.05em;
+    text-shadow:
+      0 3px 0 #c62828,
+      0 6px 12px rgba(120, 20, 0, 0.55);
+    line-height: 1.15;
+    text-align: center;
+    padding: 0 10px;
+  }
+
+  .draw-btn-sub {
+    position: relative;
+    z-index: 2;
+    margin-top: 6px;
+    font-size: clamp(12px, 2.2vw, 18px);
+    font-weight: 800;
+    color: #fffde7;
+    background: rgba(191, 54, 12, 0.55);
+    padding: 3px 14px;
+    border-radius: 999px;
+    letter-spacing: 0.08em;
+  }
+
+  /* 抽選中・結果表示パネル */
+  .result-panel {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: min(92vw, 640px);
+    background: rgba(255, 255, 255, 0.95);
+    border: 8px solid #1e88e5;
+    border-radius: 28px;
+    padding: clamp(18px, 3.5vh, 36px) clamp(16px, 4vw, 40px);
+    box-shadow: 0 18px 40px rgba(0, 40, 100, 0.38);
+    text-align: center;
+    position: relative;
+    cursor: pointer;
+  }
+  .result-panel.show {
+    display: flex;
+    animation: popIn 0.25s cubic-bezier(0.2, 1.25, 0.4, 1);
+  }
+  .result-panel.rank-good {
+    border-color: #ffb300;
+    box-shadow: 0 0 35px rgba(255, 193, 7, 0.85), 0 18px 40px rgba(120, 60, 0, 0.4);
+  }
+  .result-panel.rank-god {
+    border-color: #ff1744;
+    box-shadow: 0 0 45px rgba(255, 255, 255, 0.95), 0 18px 45px rgba(0, 0, 0, 0.4);
+  }
+  .result-panel.rank-bad {
+    border-color: #546e7a;
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.75); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .result-banner {
+    font-size: clamp(16px, 3vw, 26px);
+    font-weight: 900;
+    padding: 6px 22px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+    background: #1976d2;
+  }
+  .rank-good .result-banner {
+    background: linear-gradient(90deg, #ff8f00, #ffd54f, #ff8f00);
+    color: #5d2900;
+  }
+  .rank-god .result-banner {
+    background: linear-gradient(90deg, #ff1744, #ff9100, #00c853, #2979ff, #d500f9);
+    color: #ffffff;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.45);
+    animation: bounceText 0.6s ease infinite alternate;
+  }
+  .rank-bad .result-banner {
+    background: #607d8b;
+  }
+
+  @keyframes bounceText {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+  }
+
+  .result-number-wrap {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 8px;
+    margin: 4px 0;
+  }
+
+  .result-number {
+    font-size: clamp(72px, min(22vw, 22vh), 168px);
+    font-weight: 900;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: #0d47a1;
+    text-shadow: 0 5px 0 rgba(13, 71, 161, 0.18);
+  }
+  .rank-good .result-number {
+    background: linear-gradient(180deg, #ffb300 0%, #ff6f00 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 5px 0 rgba(180, 90, 0, 0.25));
+  }
+  .rank-god .result-number {
+    background: linear-gradient(180deg, #ff1744 0%, #ff9100 45%, #ffd600 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 6px 0 rgba(180, 0, 40, 0.35));
+  }
+  .rank-bad .result-number {
+    color: #455a64;
+  }
+
+  .result-unit {
+    font-size: clamp(24px, 5vw, 44px);
+    font-weight: 900;
+    color: #333;
+  }
+
+  .result-hint {
+    margin-top: 10px;
+    font-size: clamp(13px, 2vw, 17px);
+    font-weight: 700;
+    color: #666;
+  }
+
+  /* サーマルプリンター風 整理券レシート演出 */
+  .receipt-slot {
+    position: fixed;
+    bottom: 24px;
+    right: clamp(12px, 4vw, 40px);
+    z-index: 22;
+    pointer-events: none;
+    perspective: 600px;
+  }
+  .receipt-paper {
+    width: clamp(170px, 28vw, 220px);
+    background: #ffffff;
+    color: #222;
+    padding: 14px 14px 18px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    border-top: 4px solid #333;
+    font-family: "Courier New", monospace, sans-serif;
+    text-align: center;
+    transform: translateY(130%);
+    opacity: 0;
+    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s;
+    position: relative;
+  }
+  .receipt-paper::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -8px;
+    height: 8px;
+    background: linear-gradient(135deg, #ffffff 33.33%, transparent 33.33%) 0 0 / 12px 12px repeat-x,
+                linear-gradient(225deg, #ffffff 33.33%, transparent 33.33%) 0 0 / 12px 12px repeat-x;
+  }
+  .receipt-paper.printed {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  .receipt-store { font-size: 11px; font-weight: 700; border-bottom: 1px dashed #666; padding-bottom: 4px; margin-bottom: 6px; }
+  .receipt-title { font-size: 12px; font-weight: 800; }
+  .receipt-num { font-size: 36px; font-weight: 900; margin: 4px 0; letter-spacing: 0.04em; }
+  .receipt-meta { font-size: 10px; color: #555; margin-bottom: 6px; }
+  .receipt-barcode {
+    height: 22px;
+    background: repeating-linear-gradient(90deg, #111 0 2px, #fff 2px 4px, #111 4px 7px, #fff 7px 9px, #111 9px 10px, #fff 10px 13px);
+    margin: 6px 8px 0;
+  }
+
+  /* フッター情報バー */
+  .footer-status {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .status-pill {
+    background: rgba(255, 255, 255, 0.9);
+    border: 3px solid #29b6f6;
+    border-radius: 16px;
+    padding: 8px 20px;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    box-shadow: 0 6px 14px rgba(0, 60, 130, 0.22);
+  }
+  .status-label {
+    font-size: clamp(13px, 1.8vw, 16px);
+    font-weight: 800;
+    color: #0277bd;
+  }
+  .status-value {
+    font-size: clamp(20px, 3vw, 30px);
+    font-weight: 900;
+    color: #0d47a1;
+    font-variant-numeric: tabular-nums;
+  }
+  .footer-status.hidden {
+    visibility: hidden;
+  }
+
+  /* 抽選終了オーバーレイ */
+  .soldout-box {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 32px 40px;
+    border-radius: 24px;
+    border: 6px solid #e53935;
+    box-shadow: 0 14px 30px rgba(0,0,0,0.3);
+    text-align: center;
+  }
+  .soldout-box.show { display: flex; }
+  .soldout-title { font-size: clamp(24px, 4vw, 36px); font-weight: 900; color: #c62828; }
+  .primary-action-btn {
+    background: linear-gradient(180deg, #1e88e5, #1565c0);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 26px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(21, 101, 192, 0.35);
+  }
+
+  /* 設定モーダル */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 25, 50, 0.65);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    width: min(760px, 100%);
+    max-height: 90vh;
+    background: #f8fbff;
+    border-radius: 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: #1c2b3a;
+  }
+
+  .modal-header {
+    background: linear-gradient(90deg, #0d47a1, #1976d2);
+    color: #fff;
+    padding: 16px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+  }
+  .close-btn {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: #fff;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+  }
+
+  .modal-body {
+    padding: 20px 22px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .setting-section {
+    background: #ffffff;
+    border: 1px solid #d9e6f5;
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .setting-section h3 {
+    margin: 0 0 12px 0;
+    font-size: 15px;
+    color: #0d47a1;
+    border-left: 4px solid #1976d2;
+    padding-left: 10px;
+  }
+
+  .setting-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .field label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #37474f;
+  }
+  .field input[type="text"],
+  .field input[type="number"],
+  .field select {
+    padding: 9px 11px;
+    border: 1.5px solid #cbd9e8;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: #1976d2;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .toggle-row input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: #1976d2;
+    cursor: pointer;
+  }
+
+  .sound-test-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .mini-btn {
+    background: #e3f2fd;
+    color: #0d47a1;
+    border: 1px solid #90caf9;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mini-btn:hover { background: #bbdefb; }
+  .mini-btn.danger {
+    background: #ffebee;
+    color: #c62828;
+    border-color: #ef9a9a;
+  }
+  .mini-btn.danger:hover { background: #ffcdd2; }
+
+  .history-box {
+    max-height: 130px;
+    overflow-y: auto;
+    background: #f5f8fc;
+    border: 1px solid #dce6f2;
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .hist-chip {
+    background: #ffffff;
+    border: 1px solid #bbdefb;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-weight: 700;
+    color: #0d47a1;
+  }
+  .hist-chip.god { background: #ffebee; border-color: #ff5252; color: #c62828; }
+  .hist-chip.good { background: #fff8e1; border-color: #ffb300; color: #e65100; }
+
+  .modal-footer {
+    padding: 14px 22px;
+    background: #eef4fb;
+    border-top: 1px solid #d9e6f5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* トースト通知 */
+  .toast {
+    position: fixed;
+    top: 64px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-12px);
+    background: rgba(13, 35, 65, 0.9);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 200;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="screen" id="screen">
+  <div class="clouds">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+  </div>
+  <canvas id="confettiCanvas"></canvas>
+  <div class="flash-overlay" id="flashOverlay"></div>
+  <div class="bottom-decor"></div>
+
+  <!-- 上部コントロール -->
+  <div class="top-controls">
+    <div class="ctrl-group">
+      <button class="ctrl-btn" id="openSettingsBtn" title="抽選設定を開く">⚙ 設定</button>
+      <button class="ctrl-btn" id="quickMuteBtn" title="音声オン/オフ">🔊 音ON</button>
+    </div>
+    <div class="ctrl-group">
+      <button class="ctrl-btn" id="fullscreenBtn" title="全画面表示切替">⛶ 全画面</button>
+    </div>
+  </div>
+
+  <!-- ヘッダー -->
+  <header class="header-area">
+    <div class="store-badge" id="storeNameDisplay">スーパーパチンコ 〇〇店</div>
+    <h1 class="main-title" id="mainTitleDisplay">入場順番抽選</h1>
+    <div class="sub-guide" id="subGuide">下のボタンをタッチしてください</div>
+  </header>
+
+  <!-- 中央ステージ -->
+  <main class="center-stage">
+    <!-- 待機ボタン -->
+    <div class="draw-btn-wrap" id="drawBtnWrap">
+      <button class="draw-btn" id="drawBtn" aria-label="抽選する">
+        <div class="draw-btn-inner">
+          <span class="draw-btn-text" id="drawBtnText">抽選する</span>
+          <span class="draw-btn-sub">TOUCH</span>
+        </div>
+      </button>
+    </div>
+
+    <!-- 抽選中・結果パネル -->
+    <div class="result-panel" id="resultPanel">
+      <div class="result-banner" id="resultBanner">抽選中...</div>
+      <div class="result-number-wrap">
+        <span class="result-number" id="resultNumber">000</span>
+        <span class="result-unit">番</span>
+      </div>
+      <div class="result-hint" id="resultHint">画面タッチで次の人へ</div>
+    </div>
+
+    <!-- 発券終了表示 -->
+    <div class="soldout-box" id="soldoutBox">
+      <div class="soldout-title">本日の抽選は終了しました</div>
+      <div style="color:#555;font-weight:700;">設定した上限人数に達しました。</div>
+      <button class="primary-action-btn" id="resetFromSoldoutBtn">抽選をリセットして再開</button>
+    </div>
+  </main>
+
+  <!-- 下部ステータス -->
+  <footer class="footer-status" id="footerStatus">
+    <div class="status-pill">
+      <span class="status-label">発券済み</span>
+      <span class="status-value" id="issuedCount">0</span>
+      <span class="status-label">人</span>
+    </div>
+    <div class="status-pill" id="remainingPill">
+      <span class="status-label">残り</span>
+      <span class="status-value" id="remainingCount">100</span>
+      <span class="status-label">人</span>
+    </div>
+  </footer>
+
+  <!-- レシート演出 -->
+  <div class="receipt-slot">
+    <div class="receipt-paper" id="receiptPaper">
+      <div class="receipt-store" id="rcStore">スーパーパチンコ 〇〇店</div>
+      <div class="receipt-title">★ 入場順番整理券 ★</div>
+      <div class="receipt-num" id="rcNum">No.1</div>
+      <div class="receipt-meta" id="rcDate">2026/01/01 09:30:00</div>
+      <div style="font-size:9px;color:#666;">再整列時間までに係員の指示に<br>従ってお並びください</div>
+      <div class="receipt-barcode"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 設定モーダル -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>⚙ 抽選機 設定</h2>
+      <button class="close-btn" id="closeSettingsBtn">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- 基本設定 -->
+      <div class="setting-section">
+        <h3>基本抽選設定</h3>
+        <div class="setting-grid">
+          <div class="field">
+            <label for="cfgStoreName">店舗名・イベント名</label>
+            <input type="text" id="cfgStoreName" maxlength="30">
+          </div>
+          <div class="field">
+            <label for="cfgBtnText">ボタンの文字</label>
+            <input type="text" id="cfgBtnText" maxlength="8">
+          </div>
+          <div class="field">
+            <label for="cfgStartNum">開始番号</label>
+            <input type="number" id="cfgStartNum" min="1" max="9999">
+          </div>
+          <div class="field">
+            <label for="cfgTotalCount">抽選人数（発行上限）</label>
+            <input type="number" id="cfgTotalCount" min="1" max="9999">
+          </div>
+          <div class="field">
+            <label for="cfgMode">抽選方式</label>
+            <select id="cfgMode">
+              <option value="no-dup">重複なし（本家と同じシャッフル方式）</option>
+              <option value="allow-dup">重複あり（毎回ランダム・無限に引ける）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfgAutoReset">結果表示後の自動リセット</label>
+            <select id="cfgAutoReset">
+              <option value="0">手動（画面タッチで次へ）</option>
+              <option value="3">3秒後に自動で戻る</option>
+              <option value="5">5秒後に自動で戻る</option>
+              <option value="8">8秒後に自動で戻る</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 演出・良番設定 -->
+      <div class="setting-section">
+        <h3>良番・特別演出設定（本家リスペクト）</h3>
+        <div class="setting-grid">
+          <div class="field">
+            <label for="cfgGoodLimit">良番（当たり）とみなす番号（〜番以内）</label>
+            <input type="number" id="cfgGoodLimit" min="1" max="9999">
+          </div>
+          <div class="field">
+            <label for="cfgSpinMs">抽選ルーレット演出時間</label>
+            <select id="cfgSpinMs">
+              <option value="400">高速（0.4秒・テンポ重視）</option>
+              <option value="1200">標準（1.2秒）</option>
+              <option value="2400">じっくり（2.4秒・ドキドキ重視）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfgNextForce">【イベント用】次に出す番号を予約（空欄で完全ランダム）</label>
+            <input type="number" id="cfgNextForce" placeholder="空欄＝ランダム" min="1" max="9999">
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <div class="toggle-row">
+            <span>1番（神番）でキュイン音＆レインボー演出</span>
+            <input type="checkbox" id="cfgGodFirst">
+          </div>
+          <div class="toggle-row">
+            <span>ゾロ目（77, 111, 777など）でも特別演出</span>
+            <input type="checkbox" id="cfgZorome">
+          </div>
+          <div class="toggle-row">
+            <span>ケツ番（最後尾付近・上位90%以降）で残念音</span>
+            <input type="checkbox" id="cfgBadSound">
+          </div>
+          <div class="toggle-row">
+            <span>整理券レシート印字アニメーション＆印字音</span>
+            <input type="checkbox" id="cfgReceipt">
+          </div>
+          <div class="toggle-row">
+            <span>画面下部に発券数・残り人数を表示</span>
+            <input type="checkbox" id="cfgShowStatus">
+          </div>
+        </div>
+      </div>
+
+      <!-- サウンド設定 -->
+      <div class="setting-section">
+        <h3>サウンド・効果音設定</h3>
+        <div class="toggle-row">
+          <span>効果音を有効にする</span>
+          <input type="checkbox" id="cfgSoundOn">
+        </div>
+        <div class="field" style="margin-top:8px;">
+          <label for="cfgVolume">音量：<span id="volLabel">80</span>%</label>
+          <input type="range" id="cfgVolume" min="0" max="100" value="80">
+        </div>
+        <div class="sound-test-bar">
+          <button type="button" class="mini-btn" id="testNormalBtn">▶ 通常音</button>
+          <button type="button" class="mini-btn" id="testGoodBtn">▶ 良番ファンファーレ</button>
+          <button type="button" class="mini-btn" id="testGodBtn">▶ 神番キュイン音</button>
+          <button type="button" class="mini-btn" id="testBadBtn">▶ 残念音</button>
+        </div>
+      </div>
+
+      <!-- 履歴・リセット -->
+      <div class="setting-section">
+        <h3>発券履歴（直近順 / 計 <span id="histCount">0</span> 件）</h3>
+        <div class="history-box" id="historyBox">まだ抽選されていません</div>
+        <div class="sound-test-bar">
+          <button type="button" class="mini-btn" id="copyHistoryBtn">📋 履歴をコピー</button>
+          <button type="button" class="mini-btn danger" id="resetPoolBtn">🔄 抽選をリセット（最初から）</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="mini-btn" id="restoreDefaultBtn">初期設定に戻す</button>
+      <button type="button" class="primary-action-btn" id="saveSettingsBtn">設定を保存して閉じる</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  // ===== デフォルト設定 =====
+  const DEFAULT_CONFIG = {
+    storeName: "スーパーパチンコ 〇〇店",
+    btnText: "抽選する",
+    startNum: 1,
+    totalCount: 100,
+    mode: "no-dup",        // 'no-dup' | 'allow-dup'
+    autoResetSec: 5,
+    goodLimit: 10,
+    spinMs: 1200,
+    godFirst: true,
+    zorome: true,
+    badSound: true,
+    receipt: true,
+    showStatus: true,
+    soundOn: true,
+    volume: 80
+  };
+
+  const STORAGE_KEY = "pachinko_lottery_config_v1";
+
+  let config = loadConfig();
+  let pool = [];
+  let history = [];
+  let isDrawing = false;
+  let showingResult = false;
+  let spinTimer = null;
+  let autoResetTimer = null;
+  let receiptTimer = null;
+  let forcedNextNumber = null;
+
+  // ===== DOM参照 =====
+  const el = {
+    screen: document.getElementById("screen"),
+    flashOverlay: document.getElementById("flashOverlay"),
+    storeNameDisplay: document.getElementById("storeNameDisplay"),
+    subGuide: document.getElementById("subGuide"),
+    drawBtnWrap: document.getElementById("drawBtnWrap"),
+    drawBtn: document.getElementById("drawBtn"),
+    drawBtnText: document.getElementById("drawBtnText"),
+    resultPanel: document.getElementById("resultPanel"),
+    resultBanner: document.getElementById("resultBanner"),
+    resultNumber: document.getElementById("resultNumber"),
+    resultHint: document.getElementById("resultHint"),
+    soldoutBox: document.getElementById("soldoutBox"),
+    footerStatus: document.getElementById("footerStatus"),
+    issuedCount: document.getElementById("issuedCount"),
+    remainingCount: document.getElementById("remainingCount"),
+    remainingPill: document.getElementById("remainingPill"),
+    receiptPaper: document.getElementById("receiptPaper"),
+    rcStore: document.getElementById("rcStore"),
+    rcNum: document.getElementById("rcNum"),
+    rcDate: document.getElementById("rcDate"),
+    fullscreenBtn: document.getElementById("fullscreenBtn"),
+    quickMuteBtn: document.getElementById("quickMuteBtn"),
+    openSettingsBtn: document.getElementById("openSettingsBtn"),
+    closeSettingsBtn: document.getElementById("closeSettingsBtn"),
+    settingsModal: document.getElementById("settingsModal"),
+    saveSettingsBtn: document.getElementById("saveSettingsBtn"),
+    restoreDefaultBtn: document.getElementById("restoreDefaultBtn"),
+    resetPoolBtn: document.getElementById("resetPoolBtn"),
+    resetFromSoldoutBtn: document.getElementById("resetFromSoldoutBtn"),
+    copyHistoryBtn: document.getElementById("copyHistoryBtn"),
+    historyBox: document.getElementById("historyBox"),
+    histCount: document.getElementById("histCount"),
+    toast: document.getElementById("toast"),
+    // 設定フォーム
+    cfgStoreName: document.getElementById("cfgStoreName"),
+    cfgBtnText: document.getElementById("cfgBtnText"),
+    cfgStartNum: document.getElementById("cfgStartNum"),
+    cfgTotalCount: document.getElementById("cfgTotalCount"),
+    cfgMode: document.getElementById("cfgMode"),
+    cfgAutoReset: document.getElementById("cfgAutoReset"),
+    cfgGoodLimit: document.getElementById("cfgGoodLimit"),
+    cfgSpinMs: document.getElementById("cfgSpinMs"),
+    cfgNextForce: document.getElementById("cfgNextForce"),
+    cfgGodFirst: document.getElementById("cfgGodFirst"),
+    cfgZorome: document.getElementById("cfgZorome"),
+    cfgBadSound: document.getElementById("cfgBadSound"),
+    cfgReceipt: document.getElementById("cfgReceipt"),
+    cfgShowStatus: document.getElementById("cfgShowStatus"),
+    cfgSoundOn: document.getElementById("cfgSoundOn"),
+    cfgVolume: document.getElementById("cfgVolume"),
+    volLabel: document.getElementById("volLabel"),
+    // テスト再生
+    testNormalBtn: document.getElementById("testNormalBtn"),
+    testGoodBtn: document.getElementById("testGoodBtn"),
+    testGodBtn: document.getElementById("testGodBtn"),
+    testBadBtn: document.getElementById("testBadBtn")
+  };
+
+  // ===== Web Audio API 効果音エンジン =====
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  function getGainValue(multiplier = 1) {
+    if (!config.soundOn) return 0;
+    return Math.max(0, Math.min(1, (config.volume / 100) * 0.45 * multiplier));
+  }
+
+  function playTone({ freq = 440, endFreq = null, type = "sine", start = 0, duration = 0.15, vol = 1 }) {
+    const ctx = ensureAudio();
+    if (!ctx || !config.soundOn) return;
+    const now = ctx.currentTime + start;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq !== null) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+    }
+    const peak = getGainValue(vol);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(peak, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  // タッチパネル決定音
+  function playButtonClick() {
+    playTone({ freq: 880, type: "triangle", start: 0, duration: 0.08, vol: 0.9 });
+    playTone({ freq: 1320, type: "triangle", start: 0.06, duration: 0.12, vol: 0.9 });
+  }
+
+  // ルーレット回転音
+  function playTick() {
+    playTone({ freq: 1050 + Math.random() * 180, type: "square", start: 0, duration: 0.035, vol: 0.28 });
+  }
+
+  // 通常番号確定音（爽やかなチャイム）
+  function playNormalWin() {
+    playTone({ freq: 523.25, type: "triangle", start: 0, duration: 0.16, vol: 0.85 });
+    playTone({ freq: 659.25, type: "triangle", start: 0.09, duration: 0.18, vol: 0.85 });
+    playTone({ freq: 783.99, type: "triangle", start: 0.18, duration: 0.35, vol: 0.95 });
+  }
+
+  // 良番ファンファーレ
+  function playGoodWin() {
+    const notes = [
+      { f: 523.25, s: 0.00, d: 0.13 },
+      { f: 659.25, s: 0.11, d: 0.13 },
+      { f: 783.99, s: 0.22, d: 0.13 },
+      { f: 1046.5, s: 0.34, d: 0.55 }
+    ];
+    notes.forEach(n => {
+      playTone({ freq: n.f, type: "sawtooth", start: n.s, duration: n.d, vol: 0.45 });
+      playTone({ freq: n.f * 2, type: "triangle", start: n.s, duration: n.d, vol: 0.4 });
+    });
+    // キラキラ和音
+    playTone({ freq: 1318.5, type: "sine", start: 0.36, duration: 0.5, vol: 0.4 });
+    playTone({ freq: 1567.9, type: "sine", start: 0.38, duration: 0.55, vol: 0.4 });
+  }
+
+  // 神番（1番・ゾロ目）キュイン！キュイン！＋大当たりファンファーレ
+  function playGodWin() {
+    // パチンコ風「キュイン！キュイン！キュイーン！」
+    [0, 0.22, 0.44].forEach((offset, idx) => {
+      const dur = idx === 2 ? 0.36 : 0.18;
+      playTone({ freq: 1100, endFreq: 3600, type: "sine", start: offset, duration: dur, vol: 0.95 });
+      playTone({ freq: 1650, endFreq: 5200, type: "triangle", start: offset + 0.02, duration: dur, vol: 0.55 });
+    });
+    // 祝福ファンファーレ
+    const fanfare = [
+      { f: 523.25, s: 0.82, d: 0.12 },
+      { f: 523.25, s: 0.95, d: 0.12 },
+      { f: 523.25, s: 1.08, d: 0.12 },
+      { f: 659.25, s: 1.22, d: 0.18 },
+      { f: 783.99, s: 1.40, d: 0.18 },
+      { f: 1046.5, s: 1.58, d: 0.75 }
+    ];
+    fanfare.forEach(n => {
+      playTone({ freq: n.f, type: "sawtooth", start: n.s, duration: n.d, vol: 0.45 });
+      playTone({ freq: n.f * 1.5, type: "triangle", start: n.s, duration: n.d, vol: 0.35 });
+    });
+  }
+
+  // 残念音（ケツ番）
+  function playBadNumber() {
+    playTone({ freq: 392.0, type: "triangle", start: 0.00, duration: 0.22, vol: 0.75 });
+    playTone({ freq: 369.99, type: "triangle", start: 0.22, duration: 0.22, vol: 0.75 });
+    playTone({ freq: 349.23, type: "triangle", start: 0.44, duration: 0.22, vol: 0.75 });
+    playTone({ freq: 329.63, endFreq: 277.18, type: "sawtooth", start: 0.66, duration: 0.55, vol: 0.45 });
+  }
+
+  // サーマルプリンター印字音（ジジジジ…）
+  function playPrintSound() {
+    const ctx = ensureAudio();
+    if (!ctx || !config.soundOn) return;
+    const duration = 0.42;
+    const bufferSize = Math.floor(ctx.sampleRate * duration);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      const pulse = Math.sin(i * 0.08) > 0 ? 1 : 0.2;
+      data[i] = (Math.random() * 2 - 1) * pulse;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = 1800;
+
+    const gain = ctx.createGain();
+    gain.gain.value = getGainValue(0.32);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start();
+  }
+
+  // ===== 紙吹雪エフェクト =====
+  const canvas = document.getElementById("confettiCanvas");
+  const ctx2d = canvas.getContext("2d");
+  let particles = [];
+  let confettiRAF = null;
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  function launchConfetti(type) {
+    const count = type === "god" ? 160 : 80;
+    const palette = type === "god"
+      ? ["#ff1744", "#ffea00", "#00e676", "#00b0ff", "#d500f9", "#ffffff"]
+      : ["#ffd54f", "#ffb300", "#fff59d", "#ff6f00", "#ffffff"];
+
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.4,
+        w: 8 + Math.random() * 8,
+        h: 5 + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 5,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.25,
+        color: palette[Math.floor(Math.random() * palette.length)]
+      });
+    }
+    if (!confettiRAF) animateConfetti();
+  }
+
+  function animateConfetti() {
+    ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter(p => p.y < canvas.height + 30);
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vRot;
+      ctx2d.save();
+      ctx2d.translate(p.x, p.y);
+      ctx2d.rotate(p.rot);
+      ctx2d.fillStyle = p.color;
+      ctx2d.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx2d.restore();
+    }
+    if (particles.length > 0) {
+      confettiRAF = requestAnimationFrame(animateConfetti);
+    } else {
+      confettiRAF = null;
+      ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  function clearConfetti() {
+    particles = [];
+    if (confettiRAF) {
+      cancelAnimationFrame(confettiRAF);
+      confettiRAF = null;
+    }
+    ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  // ===== 抽選ロジック =====
+  function buildPool() {
+    pool = [];
+    const start = Number(config.startNum) || 1;
+    const total = Number(config.totalCount) || 100;
+    for (let i = 0; i < total; i++) {
+      pool.push(start + i);
+    }
+    // Fisher-Yatesシャッフル
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    history = [];
+    updateStatusUI();
+  }
+
+  function isZorome(num) {
+    const s = String(num);
+    if (s.length < 2) return num === 7; // 7番も特別扱い
+    return /^(\d)\1+$/.test(s);
+  }
+
+  function evaluateRank(num) {
+    const start = Number(config.startNum);
+    const total = Number(config.totalCount);
+    const end = start + total - 1;
+    const goodThreshold = start + Number(config.goodLimit) - 1;
+
+    if (config.godFirst && num === start) return "god";
+    if (config.zorome && isZorome(num)) return "god";
+    if (num <= goodThreshold) return "good";
+    if (config.badSound && total >= 10 && num >= start + Math.floor(total * 0.9)) return "bad";
+    if (config.badSound && num === end && total >= 5) return "bad";
+    return "normal";
+  }
+
+  function pickNextNumber() {
+    const start = Number(config.startNum);
+    const total = Number(config.totalCount);
+    const end = start + total - 1;
+
+    // 予約番号がある場合
+    if (forcedNextNumber !== null) {
+      const target = forcedNextNumber;
+      forcedNextNumber = null;
+      el.cfgNextForce.value = "";
+      if (config.mode === "no-dup") {
+        const idx = pool.indexOf(target);
+        if (idx !== -1) pool.splice(idx, 1);
+      }
+      return target;
+    }
+
+    if (config.mode === "allow-dup") {
+      return start + Math.floor(Math.random() * total);
+    }
+
+    if (pool.length === 0) return null;
+    return pool.pop();
+  }
+
+  // ===== 抽選フロー =====
+  function startDraw() {
+    if (isDrawing || showingResult) return;
+    if (config.mode === "no-dup" && pool.length === 0) {
+      showSoldout();
+      return;
+    }
+
+    ensureAudio();
+    playButtonClick();
+
+    const chosen = pickNextNumber();
+    if (chosen === null) {
+      showSoldout();
+      return;
+    }
+
+    isDrawing = true;
+    clearTimers();
+    el.receiptPaper.classList.remove("printed");
+    el.drawBtnWrap.style.display = "none";
+    el.soldoutBox.classList.remove("show");
+    el.resultPanel.className = "result-panel show";
+    el.resultBanner.textContent = "抽選しています...";
+    el.resultHint.textContent = "しばらくお待ちください";
+    el.subGuide.textContent = "番号を抽選しています...";
+
+    const start = Number(config.startNum);
+    const total = Number(config.totalCount);
+    const padLen = String(start + total - 1).length;
+
+    // 高速ルーレット回転
+    spinTimer = setInterval(() => {
+      const fake = start + Math.floor(Math.random() * total);
+      el.resultNumber.textContent = String(fake).padStart(padLen, "0");
+      playTick();
+    }, 55);
+
+    const spinDuration = Number(config.spinMs) || 1200;
+    setTimeout(() => {
+      clearInterval(spinTimer);
+      spinTimer = null;
+      finalizeResult(chosen);
+    }, spinDuration);
+  }
+
+  function finalizeResult(num) {
+    isDrawing = false;
+    showingResult = true;
+
+    const rank = evaluateRank(num);
+    history.unshift({ num, rank, time: formatTime(new Date()) });
+
+    // フラッシュ
+    if (rank === "god" || rank === "good") {
+      el.flashOverlay.classList.remove("active");
+      void el.flashOverlay.offsetWidth;
+      el.flashOverlay.classList.add("active");
+    }
+
+    // 画面テーマ・テキスト反映
+    el.screen.classList.remove("mode-god", "mode-good", "mode-bad");
+    el.resultPanel.className = "result-panel show";
+    el.resultNumber.textContent = String(num);
+
+    if (rank === "god") {
+      el.screen.classList.add("mode-god");
+      el.resultPanel.classList.add("rank-god");
+      el.resultBanner.textContent = num === Number(config.startNum)
+        ? "🎉 1番確定!! おめでとうございます!! 🎉"
+        : "✨ ゾロ目確定!! おめでとうございます!! ✨";
+      el.subGuide.textContent = "大チャンス！素晴らしい番号が出ました！";
+      playGodWin();
+      launchConfetti("god");
+    } else if (rank === "good") {
+      el.screen.classList.add("mode-good");
+      el.resultPanel.classList.add("rank-good");
+      el.resultBanner.textContent = "★ 良番おめでとうございます！ ★";
+      el.subGuide.textContent = "おめでとうございます！整理券をお取りください";
+      playGoodWin();
+      launchConfetti("good");
+    } else if (rank === "bad") {
+      el.screen.classList.add("mode-bad");
+      el.resultPanel.classList.add("rank-bad");
+      el.resultBanner.textContent = "入場順番番号";
+      el.subGuide.textContent = "残り物には福があるかも…！整理券をお取りください";
+      playBadNumber();
+    } else {
+      el.resultBanner.textContent = "あなたの入場番号";
+      el.subGuide.textContent = "整理券をお受け取りください";
+      playNormalWin();
+    }
+
+    // レシート演出
+    if (config.receipt) {
+      const nowStr = formatDateTime(new Date());
+      el.rcStore.textContent = config.storeName;
+      el.rcNum.textContent = `No.${num}`;
+      el.rcDate.textContent = nowStr;
+      receiptTimer = setTimeout(() => {
+        el.receiptPaper.classList.add("printed");
+        playPrintSound();
+      }, 220);
+    }
+
+    updateStatusUI();
+
+    // 自動リセット設定
+    const autoSec = Number(config.autoResetSec);
+    if (autoSec > 0) {
+      el.resultHint.textContent = `${autoSec}秒後に自動で戻ります（画面タッチですぐ次へ）`;
+      autoResetTimer = setTimeout(() => {
+        returnToStandby();
+      }, autoSec * 1000);
+    } else {
+      el.resultHint.textContent = "画面をタッチすると次の人へ進みます";
+    }
+  }
+
+  function returnToStandby() {
+    clearTimers();
+    showingResult = false;
+    isDrawing = false;
+    clearConfetti();
+    el.screen.classList.remove("mode-god", "mode-good", "mode-bad");
+    el.resultPanel.classList.remove("show");
+    el.receiptPaper.classList.remove("printed");
+
+    if (config.mode === "no-dup" && pool.length === 0) {
+      showSoldout();
+    } else {
+      el.soldoutBox.classList.remove("show");
+      el.drawBtnWrap.style.display = "flex";
+      el.subGuide.textContent = "下のボタンをタッチしてください";
+    }
+  }
+
+  function showSoldout() {
+    el.drawBtnWrap.style.display = "none";
+    el.resultPanel.classList.remove("show");
+    el.soldoutBox.classList.add("show");
+    el.subGuide.textContent = "発券上限に達しました";
+  }
+
+  function clearTimers() {
+    if (spinTimer) { clearInterval(spinTimer); spinTimer = null; }
+    if (autoResetTimer) { clearTimeout(autoResetTimer); autoResetTimer = null; }
+    if (receiptTimer) { clearTimeout(receiptTimer); receiptTimer = null; }
+  }
+
+  // ===== UI反映 =====
+  function applyConfigToUI() {
+    el.storeNameDisplay.textContent = config.storeName || "入場順番抽選";
+    el.drawBtnText.textContent = config.btnText || "抽選する";
+    el.footerStatus.classList.toggle("hidden", !config.showStatus);
+    el.remainingPill.style.display = config.mode === "no-dup" ? "flex" : "none";
+    el.quickMuteBtn.textContent = config.soundOn ? "🔊 音ON" : "🔇 消音";
+    updateStatusUI();
+  }
+
+  function updateStatusUI() {
+    el.issuedCount.textContent = String(history.length);
+    el.remainingCount.textContent = String(pool.length);
+  }
+
+  function renderHistory() {
+    el.histCount.textContent = String(history.length);
+    if (history.length === 0) {
+      el.historyBox.textContent = "まだ抽選されていません";
+      return;
+    }
+    el.historyBox.innerHTML = "";
+    history.forEach(item => {
+      const chip = document.createElement("span");
+      chip.className = "hist-chip" + (item.rank === "god" ? " god" : item.rank === "good" ? " good" : "");
+      chip.textContent = `${item.num}番`;
+      chip.title = item.time;
+      el.historyBox.appendChild(chip);
+    });
+  }
+
+  // ===== 設定モーダル =====
+  function openSettings() {
+    clearTimers();
+    el.cfgStoreName.value = config.storeName;
+    el.cfgBtnText.value = config.btnText;
+    el.cfgStartNum.value = config.startNum;
+    el.cfgTotalCount.value = config.totalCount;
+    el.cfgMode.value = config.mode;
+    el.cfgAutoReset.value = String(config.autoResetSec);
+    el.cfgGoodLimit.value = config.goodLimit;
+    el.cfgSpinMs.value = String(config.spinMs);
+    el.cfgNextForce.value = forcedNextNumber ?? "";
+    el.cfgGodFirst.checked = config.godFirst;
+    el.cfgZorome.checked = config.zorome;
+    el.cfgBadSound.checked = config.badSound;
+    el.cfgReceipt.checked = config.receipt;
+    el.cfgShowStatus.checked = config.showStatus;
+    el.cfgSoundOn.checked = config.soundOn;
+    el.cfgVolume.value = config.volume;
+    el.volLabel.textContent = config.volume;
+
+    renderHistory();
+    el.settingsModal.classList.add("open");
+  }
+
+  function closeSettings() {
+    el.settingsModal.classList.remove("open");
+    if (showingResult && Number(config.autoResetSec) > 0) {
+      autoResetTimer = setTimeout(returnToStandby, Number(config.autoResetSec) * 1000);
+    }
+  }
+
+  function saveSettingsFromForm() {
+    const newStart = Math.max(1, parseInt(el.cfgStartNum.value, 10) || 1);
+    const newTotal = Math.max(1, Math.min(9999, parseInt(el.cfgTotalCount.value, 10) || 100));
+    const rangeChanged = newStart !== config.startNum || newTotal !== config.totalCount;
+
+    config = {
+      storeName: el.cfgStoreName.value.trim() || DEFAULT_CONFIG.storeName,
+      btnText: el.cfgBtnText.value.trim() || DEFAULT_CONFIG.btnText,
+      startNum: newStart,
+      totalCount: newTotal,
+      mode: el.cfgMode.value,
+      autoResetSec: parseInt(el.cfgAutoReset.value, 10) || 0,
+      goodLimit: Math.max(1, parseInt(el.cfgGoodLimit.value, 10) || 10),
+      spinMs: parseInt(el.cfgSpinMs.value, 10) || 1200,
+      godFirst: el.cfgGodFirst.checked,
+      zorome: el.cfgZorome.checked,
+      badSound: el.cfgBadSound.checked,
+      receipt: el.cfgReceipt.checked,
+      showStatus: el.cfgShowStatus.checked,
+      soundOn: el.cfgSoundOn.checked,
+      volume: parseInt(el.cfgVolume.value, 10) || 0
+    };
+
+    const forceVal = parseInt(el.cfgNextForce.value, 10);
+    forcedNextNumber = Number.isFinite(forceVal) ? forceVal : null;
+
+    saveConfig(config);
+
+    if (rangeChanged) {
+      buildPool();
+      returnToStandby();
+      showToast("番号範囲を変更したため抽選をリセットしました");
+    } else {
+      applyConfigToUI();
+      if (config.mode === "allow-dup" && el.soldoutBox.classList.contains("show")) {
+        returnToStandby();
+      }
+      showToast("設定を保存しました");
+    }
+    closeSettings();
+  }
+
+  // ===== 全画面表示 =====
+  async function toggleFullscreen() {
+    const docEl = document.documentElement;
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    try {
+      if (!isFs) {
+        if (docEl.requestFullscreen) {
+          await docEl.requestFullscreen();
+        } else if (docEl.webkitRequestFullscreen) {
+          await docEl.webkitRequestFullscreen();
+        } else {
+          showToast("このブラウザでは全画面表示に未対応です");
+        }
+      } else {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          await document.webkitExitFullscreen();
+        }
+      }
+    } catch (err) {
+      showToast("全画面表示を切り替えられませんでした");
+    }
+  }
+
+  function updateFullscreenLabel() {
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    el.fullscreenBtn.textContent = isFs ? "✕ 全画面解除" : "⛶ 全画面";
+  }
+
+  document.addEventListener("fullscreenchange", updateFullscreenLabel);
+  document.addEventListener("webkitfullscreenchange", updateFullscreenLabel);
+
+  // ===== ユーティリティ =====
+  function loadConfig() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
+    } catch (_) {}
+    return { ...DEFAULT_CONFIG };
+  }
+
+  function saveConfig(cfg) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch (_) {}
+  }
+
+  function formatTime(d) {
+    return d.toTimeString().slice(0, 8);
+  }
+
+  function formatDateTime(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}/${m}/${day} ${formatTime(d)}`;
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2400);
+  }
+
+  // ===== イベント紐付け =====
+  el.drawBtn.addEventListener("click", startDraw);
+  el.resultPanel.addEventListener("click", () => {
+    if (showingResult) returnToStandby();
+  });
+
+  el.fullscreenBtn.addEventListener("click", toggleFullscreen);
+
+  el.quickMuteBtn.addEventListener("click", () => {
+    config.soundOn = !config.soundOn;
+    saveConfig(config);
+    applyConfigToUI();
+    if (config.soundOn) playButtonClick();
+  });
+
+  el.openSettingsBtn.addEventListener("click", openSettings);
+  el.closeSettingsBtn.addEventListener("click", closeSettings);
+  el.settingsModal.addEventListener("click", (e) => {
+    if (e.target === el.settingsModal) closeSettings();
+  });
+
+  el.saveSettingsBtn.addEventListener("click", saveSettingsFromForm);
+
+  el.cfgVolume.addEventListener("input", () => {
+    el.volLabel.textContent = el.cfgVolume.value;
+    config.volume = parseInt(el.cfgVolume.value, 10);
+  });
+
+  el.testNormalBtn.addEventListener("click", () => { config.soundOn = true; ensureAudio(); playNormalWin(); });
+  el.testGoodBtn.addEventListener("click", () => { config.soundOn = true; ensureAudio(); playGoodWin(); });
+  el.testGodBtn.addEventListener("click", () => { config.soundOn = true; ensureAudio(); playGodWin(); });
+  el.testBadBtn.addEventListener("click", () => { config.soundOn = true; ensureAudio(); playBadNumber(); });
+
+  el.resetPoolBtn.addEventListener("click", () => {
+    buildPool();
+    renderHistory();
+    returnToStandby();
+    showToast("抽選を最初からリセットしました");
+  });
+
+  el.resetFromSoldoutBtn.addEventListener("click", () => {
+    buildPool();
+    returnToStandby();
+    showToast("抽選をリセットしました");
+  });
+
+  el.restoreDefaultBtn.addEventListener("click", () => {
+    config = { ...DEFAULT_CONFIG };
+    forcedNextNumber = null;
+    saveConfig(config);
+    buildPool();
+    applyConfigToUI();
+    openSettings();
+    showToast("初期設定に戻しました");
+  });
+
+  el.copyHistoryBtn.addEventListener("click", async () => {
+    if (history.length === 0) {
+      showToast("コピーする履歴がありません");
+      return;
+    }
+    const text = history.map((h, i) => `${history.length - i}人目: ${h.num}番 (${h.time})`).reverse().join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast("履歴をクリップボードにコピーしました");
+    } catch (_) {
+      showToast("コピーに失敗しました");
+    }
+  });
+
+  // キーボード操作（PC向け：Space/Enterで抽選・次へ、Fで全画面）
+  document.addEventListener("keydown", (e) => {
+    if (el.settingsModal.classList.contains("open")) {
+      if (e.key === "Escape") closeSettings();
+      return;
+    }
+    if (e.code === "Space" || e.key === "Enter") {
+      e.preventDefault();
+      if (showingResult) returnToStandby();
+      else if (!isDrawing) startDraw();
+    } else if (e.key === "f" || e.key === "F") {
+      toggleFullscreen();
+    }
+  });
+
+  // 初期化
+  buildPool();
+  applyConfigToUI();
+})();
+</script>
+</body>
+</html>
